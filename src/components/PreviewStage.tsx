@@ -236,7 +236,7 @@ export function PreviewStage({
           <span>
             Crafted by{' '}
             <a
-              href="https://github.com/swrnymxyz"
+              href="https://swrnym.xyz"
               target="_blank"
               rel="noopener noreferrer"
               className="ts-footer-author"
