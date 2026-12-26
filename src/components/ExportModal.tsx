@@ -8,11 +8,18 @@ interface ExportModalProps {
   onClose: () => void;
   typography: TypographyState;
   theme: ThemeMode;
+  onNotify?: (message: string) => void;
 }
 
 type ExportTab = 'css' | 'tailwind';
 
-export function ExportModal({ open, onClose, typography, theme }: ExportModalProps) {
+export function ExportModal({
+  open,
+  onClose,
+  typography,
+  theme,
+  onNotify,
+}: ExportModalProps) {
   const [activeTab, setActiveTab] = useState<ExportTab>('css');
   const [copied, setCopied] = useState(false);
 
@@ -60,6 +67,12 @@ export function ExportModal({ open, onClose, typography, theme }: ExportModalPro
       document.body.removeChild(textarea);
       setCopied(true);
     }
+
+    onNotify?.(
+      activeTab === 'css'
+        ? `Copied CSS tokens for ${typography.heading.family} + ${typography.body.family}`
+        : `Copied Tailwind config for ${typography.heading.family} + ${typography.body.family}`
+    );
 
     window.setTimeout(() => {
       setCopied(false);

@@ -1,9 +1,12 @@
 import {
   Bookmark,
   Code2,
+  Keyboard,
   Layers,
+  LayoutGrid,
   MonitorSmartphone,
   Palette,
+  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import { useEffect } from 'react';
@@ -49,10 +52,10 @@ export function GuideModal({
         <div className="ts-modal-header">
           <div>
             <h2 id="guide-modal-title" className="ts-modal-title">
-              About TypeSpecimen
+              How TypeSpecimen Helps
             </h2>
             <div className="ts-modal-subtitle">
-              What it is, who it helps, and how to get the most out of it
+              A 3-step typography workflow for graphic designers, UI/UX teams, and developers
             </div>
           </div>
 
@@ -68,14 +71,49 @@ export function GuideModal({
         </div>
 
         <div className="ts-guide-body">
-          <p className="ts-guide-intro">
-            <strong>TypeSpecimen</strong> is an interactive typography playground
-            that helps you choose confident font pairings, preview them in realistic
-            interfaces instead of static screenshots, and turn optical tweaks into
-            clean production tokens.
-          </p>
+          <div className="ts-guide-section-label">3-Step Workflow</div>
+          <div className="ts-guide-steps">
+            <div className="ts-guide-step">
+              <div className="ts-guide-step-icon" aria-hidden="true">
+                <LayoutGrid size={15} strokeWidth={1.7} />
+              </div>
+              <div>
+                <div className="ts-guide-step-title">1. Pick a Pairing</div>
+                <p>
+                  Filter 44 curated pairings by design trend in the sidebar or
+                  compare live specimens by font anatomy in the Gallery.
+                </p>
+              </div>
+            </div>
 
-          <div className="ts-guide-section-label">Who it helps</div>
+            <div className="ts-guide-step">
+              <div className="ts-guide-step-icon" aria-hidden="true">
+                <SlidersHorizontal size={15} strokeWidth={1.7} />
+              </div>
+              <div>
+                <div className="ts-guide-step-title">2. Tune &amp; Preview</div>
+                <p>
+                  Adjust weights, tracking, and responsive clamp() sizing while
+                  testing Hero, Article, and UI Cards at any breakpoint.
+                </p>
+              </div>
+            </div>
+
+            <div className="ts-guide-step">
+              <div className="ts-guide-step-icon" aria-hidden="true">
+                <Code2 size={15} strokeWidth={1.7} />
+              </div>
+              <div>
+                <div className="ts-guide-step-title">3. Export or Download</div>
+                <p>
+                  Click any font chip to download from Google Fonts for Figma or
+                  Illustrator, or copy production CSS &amp; Tailwind tokens.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="ts-guide-section-label">Built For</div>
           <div className="ts-guide-roles">
             <div className="ts-guide-role-card">
               <div className="ts-guide-role-head">
@@ -83,10 +121,9 @@ export function GuideModal({
                 <span>Graphic Designers</span>
               </div>
               <p>
-                Explore 44 trend-curated pairings across Luxury, Swiss, Poster,
-                Brand, and Publishing styles, shortlist favorites, and click any
-                font chip to download it directly from Google Fonts for Figma,
-                Illustrator, or InDesign.
+                Explore trend-curated pairings across Luxury, Swiss, Poster,
+                Brand, and Publishing styles, shortlist favorites, and grab
+                Google Fonts for print or brand decks.
               </p>
             </div>
 
@@ -96,9 +133,9 @@ export function GuideModal({
                 <span>UI / UX Designers</span>
               </div>
               <p>
-                Verify how headings and body copy scale across real Hero sections,
-                long-form Articles, and UI Cards—and simulate Desktop, Tablet, and
-                Mobile widths in both Light and Dark mode before handoff.
+                Verify heading and body hierarchy across real Hero sections,
+                long-form Articles, and UI Cards in both Light and Dark themes
+                across Desktop, Tablet, and Mobile widths.
               </p>
             </div>
 
@@ -108,37 +145,36 @@ export function GuideModal({
                 <span>Frontend Developers</span>
               </div>
               <p>
-                Dial in responsive CSS <code>clamp()</code> formulas with live
-                computed pixel readouts, inspect GSAP ScrollTrigger text reveals,
-                and copy production-ready CSS Variables or Tailwind Config in one
-                click.
+                Dial in fluid CSS clamp() scales with live computed pixel
+                readouts, preview GSAP ScrollTrigger reveals, and export clean
+                CSS variables or Tailwind config in one click.
               </p>
             </div>
           </div>
 
-          <div className="ts-guide-section-label">Quick tips</div>
+          <div className="ts-guide-section-label">Shortcuts &amp; Tips</div>
           <ul className="ts-guide-tips">
+            <li>
+              <Keyboard size={14} strokeWidth={1.7} />
+              <span>
+                Press <strong>/</strong> to focus pairing search,{' '}
+                <strong>↑ / ↓</strong> to cycle pairings, and{' '}
+                <strong>Esc</strong> to close modals or drawers.
+              </span>
+            </li>
             <li>
               <MonitorSmartphone size={14} strokeWidth={1.7} />
               <span>
-                Use <strong>Desktop / Tablet / Mobile</strong> in the top bar to
-                watch fluid <code>clamp()</code> typography and card grids adapt
-                live.
+                Click the live viewport readout pill (e.g.{' '}
+                <strong>Desktop</strong>) in the canvas toolbar to cycle
+                Desktop, Tablet, and Mobile breakpoints.
               </span>
             </li>
             <li>
               <Bookmark size={14} strokeWidth={1.7} />
               <span>
-                Click the <strong>bookmark icon</strong> on any pairing to save a
-                shortlist under the <strong>Saved</strong> filter tab.
-              </span>
-            </li>
-            <li>
-              <Code2 size={14} strokeWidth={1.7} />
-              <span>
-                Use <strong>⇄ Swap</strong> in the inspector to instantly test
-                inverted heading and body pairings, or edit{' '}
-                <strong>Custom Copy</strong> to test your own brand headlines.
+                Bookmark pairings in the sidebar or Gallery to compare your
+                shortlist under <strong>Saved</strong>.
               </span>
             </li>
           </ul>
@@ -155,11 +191,11 @@ export function GuideModal({
                 onClose();
               }}
             >
-              Show Quick-Start banner again
+              Show quick-start strip again
             </button>
           ) : (
             <span className="ts-guide-footer-note">
-              Free &amp; open for designers and developers
+              44 pairings · 59 Google Fonts · Zero sign-up
             </span>
           )}
 
@@ -172,7 +208,7 @@ export function GuideModal({
                 onClose();
               }}
             >
-              Explore 44 Pairings
+              Browse Gallery
             </button>
           </div>
         </div>

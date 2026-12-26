@@ -1,24 +1,25 @@
-import { ArrowUpRight, Bookmark, Check, Search, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, Bookmark, Check, Copy } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import {
-  CURATED_PRESETS,
   getFontFallbackStack,
   getGoogleFontPageUrl,
   PAIRING_CATEGORIES,
   PAIRING_STRUCTURES,
 } from '../../data/presets';
-import type {
-  PairingCategoryId,
-  PairingStructure,
-  TypePreset,
-} from '../../types/typography';
+import type { PairingStructure, TypePreset } from '../../types/typography';
 import { loadSpecimenFonts } from '../../utils/fontLoader';
 
 interface PairingGalleryProps {
+  presets: TypePreset[];
+  filterSummary: string;
+  selectedStructure: PairingStructure;
+  onSelectStructure: (structure: PairingStructure) => void;
+  onResetFilters: () => void;
   activePresetId: string;
   savedIds: string[];
   onToggleSave: (presetId: string) => void;
   onApplyPreset: (presetId: string) => void;
+  onCopyPresetCss: (preset: TypePreset) => void;
 }
 
 interface GalleryCardProps {
@@ -27,6 +28,7 @@ interface GalleryCardProps {
   isSaved: boolean;
   onToggleSave: (id: string) => void;
   onApply: (id: string) => void;
+  onCopyCss: (preset: TypePreset) => void;
 }
 
 function GalleryCard({
@@ -35,10 +37,10 @@ function GalleryCard({
   isSaved,
   onToggleSave,
   onApply,
+  onCopyCss,
 }: GalleryCardProps) {
   const cardRef = useRef<HTMLElement | null>(null);
 
-  // Lazy-load Google Fonts for each card only as it enters the viewport
   useEffect(() => {
     const node = cardRef.current;
     if (!node) return;
@@ -75,20 +77,29 @@ function GalleryCard({
       <div className="ts-gallery-card-top">
         <div className="ts-gallery-badges">
           <span className="ts-gallery-cat">{categoryLabel}</span>
-          <span className="ts-gallery-use">{preset.useCase.split(' · ')[0]}</span>
+          <span
+            className="ts-gallery-weight-badge"
+            title={`Heading weight ${preset.heading.weight}, Body weight ${preset.body.weight}`}
+          >
+            {preset.heading.weight} / {preset.body.weight}
+          </span>
         </div>
 
         <button
           type="button"
           className={`ts-save-btn${isSaved ? ' is-saved' : ''}`}
           onClick={() => onToggleSave(preset.id)}
-          aria-label={isSaved ? `Remove ${preset.name} from saved` : `Save ${preset.name}`}
+          aria-label={
+            isSaved
+              ? `Remove ${preset.name} from saved pairings`
+              : `Bookmark ${preset.name} pairing`
+          }
           aria-pressed={isSaved}
-          title={isSaved ? 'Saved' : 'Save pairing'}
+          title={isSaved ? 'Remove bookmark' : 'Bookmark pairing'}
         >
           <Bookmark
             size={14}
-            strokeWidth={1.8}
+            strokeWidth={1.85}
             fill={isSaved ? 'currentColor' : 'none'}
           />
         </button>
@@ -98,6 +109,7 @@ function GalleryCard({
         type="button"
         className="ts-gallery-specimen-btn"
         onClick={() => onApply(preset.id)}
+        aria-label={`Load ${preset.name} (${preset.subtitle}) in Hero preview`}
       >
         <h2
           className="ts-gallery-headline"
@@ -124,6 +136,15 @@ function GalleryCard({
         >
           {preset.sampleBody}
         </p>
+
+        <div
+          className="ts-gallery-pangram"
+          style={{
+            fontFamily: getFontFallbackStack(preset.body.family),
+          }}
+        >
+          Sphinx of black quartz, judge my vow · 0123456789
+        </div>
       </button>
 
       <div className="ts-gallery-card-footer">
@@ -153,120 +174,71 @@ function GalleryCard({
           </a>
         </div>
 
-        <button
-          type="button"
-          className={`ts-gallery-apply-btn${isActive ? ' is-active' : ''}`}
-          onClick={() => onApply(preset.id)}
-        >
-          {isActive ? (
-            <>
-              <Check size={13} strokeWidth={2.2} />
-              <span>Open in Hero</span>
-            </>
-          ) : (
-            <span>Preview in Hero</span>
-          )}
-        </button>
+        <div className="ts-gallery-card-actions">
+          <button
+            type="button"
+            className="ts-gallery-copy-btn"
+            onClick={() => onCopyCss(preset)}
+            aria-label={`Copy CSS tokens for ${preset.name}`}
+            title={`Copy CSS for ${preset.name}`}
+          >
+            <Copy size={12} strokeWidth={1.85} />
+            <span>Copy CSS</span>
+          </button>
+
+          <button
+            type="button"
+            className={`ts-gallery-apply-btn${isActive ? ' is-active' : ''}`}
+            onClick={() => onApply(preset.id)}
+          >
+            {isActive ? (
+              <>
+                <Check size={13} strokeWidth={2.2} />
+                <span>Load in Hero</span>
+              </>
+            ) : (
+              <span>Load in Hero</span>
+            )}
+          </button>
+        </div>
       </div>
     </article>
   );
 }
 
 export function PairingGallery({
+  presets,
+  filterSummary,
+  selectedStructure,
+  onSelectStructure,
+  onResetFilters,
   activePresetId,
   savedIds,
   onToggleSave,
   onApplyPreset,
+  onCopyPresetCss,
 }: PairingGalleryProps) {
-  const [category, setCategory] = useState<PairingCategoryId>('all');
-  const [structure, setStructure] = useState<PairingStructure>('all');
-  const [query, setQuery] = useState('');
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return CURATED_PRESETS.filter((preset) => {
-      if (category === 'saved' && !savedIds.includes(preset.id)) return false;
-      if (category !== 'all' && category !== 'saved' && preset.category !== category) {
-        return false;
-      }
-      if (structure !== 'all' && preset.structure !== structure) return false;
-      if (!q) return true;
-
-      const catLabel =
-        PAIRING_CATEGORIES.find((c) => c.id === preset.category)?.label ?? '';
-      return [
-        preset.name,
-        preset.subtitle,
-        preset.useCase,
-        preset.sampleTitle,
-        preset.heading.family,
-        preset.body.family,
-        catLabel,
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(q);
-    });
-  }, [category, structure, query, savedIds]);
-
   return (
-    <section className="ts-preview-inner ts-gallery-wrap" aria-label="Visual font pairing gallery">
+    <section
+      className="ts-gallery-wrap"
+      aria-label="Visual font pairing gallery"
+    >
       <div className="ts-gallery-header">
-        <div>
+        <div className="ts-gallery-title-group">
           <h1 className="ts-gallery-title">Font Pairing Gallery</h1>
-          <p className="ts-gallery-subtitle">
-            Compare {CURATED_PRESETS.length} curated Google Font pairings side by side — click any font to download or open in the live playground.
-          </p>
+          <span id="gallery-results-count" className="ts-gallery-live-count">
+            {filterSummary}
+          </span>
         </div>
 
-        <div className="ts-gallery-search">
-          <Search size={14} strokeWidth={1.8} className="ts-search-icon" aria-hidden="true" />
-          <input
-            id="input-gallery-search"
-            type="text"
-            className="ts-search-input"
-            placeholder="Filter gallery…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Filter pairing gallery"
-          />
-          {query && (
-            <button
-              type="button"
-              className="ts-search-clear"
-              onClick={() => setQuery('')}
-              aria-label="Clear gallery filter"
-            >
-              <X size={12} strokeWidth={2} />
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="ts-gallery-filters">
-        <div className="ts-gallery-filter-row" role="tablist" aria-label="Filter by design style">
-          {PAIRING_CATEGORIES.map((cat) => {
-            const active = category === cat.id;
-            return (
-              <button
-                key={cat.id}
-                id={`gallery-cat-${cat.id}`}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className={`ts-cat-pill${active ? ' is-active' : ''}`}
-                onClick={() => setCategory(cat.id)}
-              >
-                {cat.shortLabel}
-                {cat.id === 'saved' && savedIds.length > 0 ? ` (${savedIds.length})` : ''}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="ts-gallery-filter-row" role="tablist" aria-label="Filter by font classification">
+        {/* Compact Secondary Anatomy Segmented Control (zero duplicate category pills) */}
+        <div
+          className="ts-anatomy-bar"
+          role="tablist"
+          aria-label="Filter by pairing anatomy"
+        >
           {PAIRING_STRUCTURES.map((item) => {
-            const active = structure === item.id;
+            const active = selectedStructure === item.id;
             return (
               <button
                 key={item.id}
@@ -274,8 +246,8 @@ export function PairingGallery({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                className={`ts-struct-pill${active ? ' is-active' : ''}`}
-                onClick={() => setStructure(item.id)}
+                className={`ts-anatomy-btn${active ? ' is-active' : ''}`}
+                onClick={() => onSelectStructure(item.id)}
               >
                 {item.label}
               </button>
@@ -284,32 +256,20 @@ export function PairingGallery({
         </div>
       </div>
 
-      <div id="gallery-results-count" className="ts-gallery-count">
-        Showing {filtered.length} {filtered.length === 1 ? 'pairing' : 'pairings'}
-      </div>
-
-      {filtered.length === 0 ? (
+      {presets.length === 0 ? (
         <div className="ts-gallery-empty">
-          <p>
-            {category === 'saved'
-              ? 'No saved pairings yet. Click the bookmark icon on any pairing to shortlist it.'
-              : 'No pairings match your current filters.'}
-          </p>
+          <p>No pairings match your active filters.</p>
           <button
             type="button"
             className="ts-link-btn"
-            onClick={() => {
-              setCategory('all');
-              setStructure('all');
-              setQuery('');
-            }}
+            onClick={onResetFilters}
           >
-            Reset gallery filters
+            Reset all filters
           </button>
         </div>
       ) : (
         <div className="ts-gallery-grid">
-          {filtered.map((preset) => (
+          {presets.map((preset) => (
             <GalleryCard
               key={preset.id}
               preset={preset}
@@ -317,6 +277,7 @@ export function PairingGallery({
               isSaved={savedIds.includes(preset.id)}
               onToggleSave={onToggleSave}
               onApply={onApplyPreset}
+              onCopyCss={onCopyPresetCss}
             />
           ))}
         </div>

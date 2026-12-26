@@ -1,12 +1,14 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Monitor, Smartphone, Tablet } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { useEffect, useRef } from 'react';
 import { getFontFallbackStack, getGoogleFontPageUrl } from '../data/presets';
 import type {
+  PairingStructure,
   PreviewLayout,
   SpecimenCopy,
+  TypePreset,
   TypographyState,
   ViewportMode,
 } from '../types/typography';
@@ -27,10 +29,18 @@ interface PreviewStageProps {
   activeLayout: PreviewLayout;
   onChangeLayout: (layout: PreviewLayout) => void;
   activePresetId: string;
+  filteredPresets: TypePreset[];
+  filterSummary: string;
+  selectedStructure: PairingStructure;
+  onSelectStructure: (structure: PairingStructure) => void;
+  onResetFilters: () => void;
   savedIds: string[];
   onToggleSave: (presetId: string) => void;
-  onApplyFromGallery: (presetId: string, openHero?: boolean) => void;
+  onApplyFromGallery: (presetId: string) => void;
+  onCopyPresetCss: (preset: TypePreset) => void;
   viewport: ViewportMode;
+  onChangeViewport: (viewport: ViewportMode) => void;
+  onCycleViewport: () => void;
   stageWidthPx: number;
   onStageWidthChange: (width: number) => void;
   isFontLoading: boolean;
@@ -47,16 +57,30 @@ const LAYOUT_TABS: { id: PreviewLayout; label: string }[] = [
   { id: 'cards', label: 'UI Cards' },
 ];
 
+const VIEWPORTS: { id: ViewportMode; label: string; icon: typeof Monitor }[] = [
+  { id: 'desktop', label: 'Desktop', icon: Monitor },
+  { id: 'tablet', label: 'Tablet', icon: Tablet },
+  { id: 'mobile', label: 'Mobile', icon: Smartphone },
+];
+
 export function PreviewStage({
   typography,
   copy,
   activeLayout,
   onChangeLayout,
   activePresetId,
+  filteredPresets,
+  filterSummary,
+  selectedStructure,
+  onSelectStructure,
+  onResetFilters,
   savedIds,
   onToggleSave,
   onApplyFromGallery,
+  onCopyPresetCss,
   viewport,
+  onChangeViewport,
+  onCycleViewport,
   stageWidthPx,
   onStageWidthChange,
   isFontLoading,
@@ -108,7 +132,7 @@ export function PreviewStage({
         {
           opacity: 1,
           y: 0,
-          duration: 0.32,
+          duration: 0.3,
           ease: 'power3.out',
           clearProps: 'transform',
         }
@@ -170,124 +194,166 @@ export function PreviewStage({
 
   return (
     <main className="ts-main">
-      <div className={`ts-stage-shell ${viewportClass}`}>
+      <div className="ts-main-inner">
         {!welcomeDismissed && (
           <WelcomeBanner
-            activeLayout={activeLayout}
             onDismiss={onDismissWelcome}
-            onPrimaryAction={() =>
-              onChangeLayout(activeLayout === 'gallery' ? 'hero' : 'gallery')
-            }
             onOpenGuide={onOpenGuide}
           />
         )}
 
-        <div className="ts-stage-bar">
-          <div
-            className="ts-layout-tabs"
-            role="tablist"
-            aria-label="Preview layout"
-          >
-            {LAYOUT_TABS.map((tab) => {
-              const isActive = activeLayout === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  id={`tab-layout-${tab.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  className={`ts-layout-tab${isActive ? ' is-active' : ''}`}
-                  onClick={() => onChangeLayout(tab.id)}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+        {/* Consolidated Single Canvas Toolbar */}
+        <div className="ts-canvas-toolbar" role="toolbar" aria-label="Canvas controls">
+          <div className="ts-toolbar-left">
+            <div
+              className="ts-layout-tabs"
+              role="tablist"
+              aria-label="Preview mode"
+            >
+              {LAYOUT_TABS.map((tab) => {
+                const isActive = activeLayout === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    id={`tab-layout-${tab.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`ts-layout-tab${isActive ? ' is-active' : ''}`}
+                    onClick={() => onChangeLayout(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              className="ts-viewport-segmented"
+              role="group"
+              aria-label="Simulate viewport width"
+            >
+              {VIEWPORTS.map(({ id, label, icon: Icon }) => {
+                const active = viewport === id;
+                return (
+                  <button
+                    key={id}
+                    id={`btn-viewport-${id}`}
+                    type="button"
+                    className={`ts-viewport-btn${active ? ' is-active' : ''}`}
+                    onClick={() => onChangeViewport(id)}
+                    aria-pressed={active}
+                    title={`Preview at ${label} width`}
+                    aria-label={`${label} viewport`}
+                  >
+                    <Icon size={14} strokeWidth={1.7} />
+                    <span className="ts-viewport-btn-label">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="ts-stage-meta">
-            <div className="ts-stage-font-links">
+          <div className="ts-toolbar-meta">
+            <div className="ts-stage-font-chips">
               <a
                 href={getGoogleFontPageUrl(heading.family)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ts-stage-font-link"
-                title={`Get ${heading.family} on Google Fonts`}
+                className="ts-font-chip ts-font-chip-compact"
+                title={`Open ${heading.family} on Google Fonts`}
               >
                 <span>{heading.family}</span>
-                <ArrowUpRight size={11} strokeWidth={1.8} />
+                <ArrowUpRight size={11} strokeWidth={1.9} />
               </a>
-              <span aria-hidden="true">+</span>
+              <span className="ts-font-plus" aria-hidden="true">
+                +
+              </span>
               <a
                 href={getGoogleFontPageUrl(body.family)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ts-stage-font-link"
-                title={`Get ${body.family} on Google Fonts`}
+                className="ts-font-chip ts-font-chip-compact"
+                title={`Open ${body.family} on Google Fonts`}
               >
                 <span>{body.family}</span>
-                <ArrowUpRight size={11} strokeWidth={1.8} />
+                <ArrowUpRight size={11} strokeWidth={1.9} />
               </a>
             </div>
-            <span id="stage-width-readout" className="ts-stage-pill">
+
+            <button
+              id="stage-width-readout"
+              type="button"
+              className="ts-stage-pill-btn"
+              onClick={onCycleViewport}
+              title="Click to cycle Desktop, Tablet, and Mobile breakpoints"
+              aria-label={`Stage width ${Math.round(stageWidthPx)}px ${effectiveViewportLabel}. Click to cycle breakpoint`}
+            >
               {Math.round(stageWidthPx)}px · {effectiveViewportLabel}
-            </span>
+            </button>
           </div>
         </div>
 
-        <div
-          ref={containerRef}
-          className="ts-stage-container"
-          style={specimenVars}
-        >
+        <div className={`ts-stage-shell ${viewportClass}`}>
           <div
-            id="specimen-canvas"
-            className={`ts-specimen-canvas${isFontLoading && activeLayout !== 'gallery' ? ' is-font-loading' : ''}`}
+            ref={containerRef}
+            className="ts-stage-container"
+            style={specimenVars}
           >
-            <div ref={layoutContentRef}>
-              {activeLayout === 'hero' && (
-                <HeroPreview
-                  copy={copy}
+            <div
+              id="specimen-canvas"
+              className={`ts-specimen-canvas${isFontLoading && activeLayout !== 'gallery' ? ' is-font-loading' : ''}`}
+            >
+              <div ref={layoutContentRef}>
+                {activeLayout === 'hero' && (
+                  <HeroPreview
+                    copy={copy}
+                    typography={typography}
+                    stageWidthPx={stageWidthPx}
+                    onJumpToScale={handleJumpToScale}
+                    onOpenExport={onOpenExport}
+                  />
+                )}
+
+                {activeLayout === 'article' && (
+                  <ArticlePreview copy={copy} typography={typography} />
+                )}
+
+                {activeLayout === 'cards' && (
+                  <UiCardPreview copy={copy} typography={typography} />
+                )}
+
+                {activeLayout === 'gallery' && (
+                  <PairingGallery
+                    presets={filteredPresets}
+                    filterSummary={filterSummary}
+                    selectedStructure={selectedStructure}
+                    onSelectStructure={onSelectStructure}
+                    onResetFilters={onResetFilters}
+                    activePresetId={activePresetId}
+                    savedIds={savedIds}
+                    onToggleSave={onToggleSave}
+                    onApplyPreset={onApplyFromGallery}
+                    onCopyPresetCss={onCopyPresetCss}
+                  />
+                )}
+              </div>
+            </div>
+
+            {activeLayout !== 'gallery' && (
+              <>
+                <SpecimenWaterfall
                   typography={typography}
                   stageWidthPx={stageWidthPx}
-                  onJumpToScale={handleJumpToScale}
-                  onOpenExport={onOpenExport}
                 />
-              )}
 
-              {activeLayout === 'article' && (
-                <ArticlePreview copy={copy} typography={typography} />
-              )}
-
-              {activeLayout === 'cards' && (
-                <UiCardPreview copy={copy} typography={typography} />
-              )}
-
-              {activeLayout === 'gallery' && (
-                <PairingGallery
-                  activePresetId={activePresetId}
-                  savedIds={savedIds}
-                  onToggleSave={onToggleSave}
-                  onApplyPreset={onApplyFromGallery}
+                <ScrollRevealDemo
+                  typography={typography}
+                  activeLayout={activeLayout}
                 />
-              )}
-            </div>
+              </>
+            )}
           </div>
-
-          {activeLayout !== 'gallery' && (
-            <>
-              <SpecimenWaterfall
-                typography={typography}
-                stageWidthPx={stageWidthPx}
-              />
-
-              <ScrollRevealDemo
-                typography={typography}
-                activeLayout={activeLayout}
-              />
-            </>
-          )}
         </div>
 
         <footer className="ts-footer" role="contentinfo">

@@ -6,11 +6,13 @@ import {
   Italic,
   RotateCcw,
   Search,
+  SlidersHorizontal,
   X,
 } from 'lucide-react';
+import type { RefObject } from 'react';
 import { useMemo, useState } from 'react';
+import type { SidebarSortMode } from '../App';
 import {
-  CURATED_PRESETS,
   DEFAULT_COPY,
   FONT_CATALOG,
   FONT_MAP,
@@ -31,6 +33,15 @@ interface ControlSidebarProps {
   open: boolean;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  searchInputRef: RefObject<HTMLInputElement | null>;
+  filteredPresets: TypePreset[];
+  selectedCategory: PairingCategoryId;
+  onSelectCategory: (cat: PairingCategoryId) => void;
+  searchQuery: string;
+  onChangeSearch: (q: string) => void;
+  sortMode: SidebarSortMode;
+  onChangeSortMode: (mode: SidebarSortMode) => void;
+  onResetFilters: () => void;
   activePresetId: string;
   savedIds: string[];
   onToggleSave: (presetId: string) => void;
@@ -55,6 +66,15 @@ export function ControlSidebar({
   open,
   mobileOpen,
   onCloseMobile,
+  searchInputRef,
+  filteredPresets,
+  selectedCategory,
+  onSelectCategory,
+  searchQuery,
+  onChangeSearch,
+  sortMode,
+  onChangeSortMode,
+  onResetFilters,
   activePresetId,
   savedIds,
   onToggleSave,
@@ -68,37 +88,9 @@ export function ControlSidebar({
   onResetPreset,
   stageWidthPx,
 }: ControlSidebarProps) {
-  const [selectedCategory, setSelectedCategory] = useState<PairingCategoryId>('all');
-  const [searchQuery, setSearchQuery] = useState('');
   const [activeRole, setActiveRole] = useState<'heading' | 'body'>('heading');
   const [activeClampRole, setActiveClampRole] = useState<'heading' | 'body'>('heading');
   const [copyEditorOpen, setCopyEditorOpen] = useState(false);
-
-  const filteredPresets = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return CURATED_PRESETS.filter((preset) => {
-      if (selectedCategory === 'saved') {
-        if (!savedIds.includes(preset.id)) return false;
-      } else if (selectedCategory !== 'all' && preset.category !== selectedCategory) {
-        return false;
-      }
-      if (!q) return true;
-
-      const catMeta = PAIRING_CATEGORIES.find((c) => c.id === preset.category);
-      const haystack = [
-        preset.name,
-        preset.subtitle,
-        preset.useCase,
-        preset.sampleTitle,
-        preset.heading.family,
-        preset.body.family,
-        catMeta?.label ?? '',
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [selectedCategory, searchQuery, savedIds]);
 
   const groupedPresets = useMemo(() => {
     const groups: { id: string; label: string; items: TypePreset[] }[] = [];
@@ -152,40 +144,58 @@ export function ControlSidebar({
           className="ts-preset-card"
           onClick={() => onSelectPreset(preset.id)}
           aria-pressed={isActive}
+          aria-label={`Preview ${preset.name} (${preset.subtitle}) in Hero`}
+          title={`Preview ${preset.name} in Hero`}
         >
           <div className="ts-preset-info">
             <span className="ts-preset-name">{preset.name}</span>
             <span className="ts-preset-tag">{preset.subtitle}</span>
-            <span className="ts-preset-usecase">{preset.useCase}</span>
           </div>
+
           <span
-            className="ts-preset-glyph"
-            style={{
-              fontFamily: `'${preset.heading.family}', sans-serif`,
-              fontWeight: preset.heading.weight,
-            }}
+            className="ts-mini-specimen"
             aria-hidden="true"
+            title={`Weights ${preset.heading.weight}/${preset.body.weight}`}
           >
-            Aa
+            <span
+              className="ts-mini-specimen-ag"
+              style={{
+                fontFamily: `'${preset.heading.family}', serif`,
+                fontWeight: preset.heading.weight,
+                fontStyle: preset.heading.italic ? 'italic' : 'normal',
+              }}
+            >
+              Ag
+            </span>
+            <span className="ts-mini-specimen-wt">
+              {preset.heading.weight}/{preset.body.weight}
+            </span>
           </span>
         </button>
+
         <button
           type="button"
           className={`ts-preset-save-btn${isSaved ? ' is-saved' : ''}`}
           onClick={() => onToggleSave(preset.id)}
-          aria-label={isSaved ? `Unsave ${preset.name}` : `Save ${preset.name}`}
+          aria-label={
+            isSaved
+              ? `Remove ${preset.name} from saved pairings`
+              : `Bookmark ${preset.name} pairing`
+          }
           aria-pressed={isSaved}
-          title={isSaved ? 'Remove bookmark' : 'Save pairing'}
+          title={isSaved ? 'Remove bookmark' : 'Bookmark pairing'}
         >
           <Bookmark
-            size={12}
-            strokeWidth={1.8}
+            size={13}
+            strokeWidth={1.85}
             fill={isSaved ? 'currentColor' : 'none'}
           />
         </button>
       </div>
     );
   };
+
+  const showGrouped = sortMode === 'grouped' && selectedCategory === 'all';
 
   return (
     <>
@@ -198,7 +208,7 @@ export function ControlSidebar({
       <aside
         id="control-sidebar"
         className={`ts-sidebar${!open ? ' is-collapsed' : ''}${mobileOpen ? ' is-mobile-open' : ''}`}
-        aria-label="Typography inspector"
+        aria-label="Typography inspector and pairing library"
       >
         <div className="ts-sidebar-mobile-header">
           <span className="ts-section-label">Inspector</span>
@@ -214,45 +224,67 @@ export function ControlSidebar({
         </div>
 
         <div className="ts-sidebar-scroll">
-          {/* Curated Pairings Library with Categories, Saved & Search */}
+          {/* Primary Single Location for Search & Style Categories */}
           <section className="ts-sidebar-section" aria-labelledby="label-presets">
             <div className="ts-section-header">
               <span id="label-presets" className="ts-section-label">
                 Pairings
               </span>
-              <span id="pairings-count" className="ts-section-meta">
-                {filteredPresets.length} of {CURATED_PRESETS.length}
-              </span>
+              <select
+                id="select-sort-pairings"
+                className="ts-sort-select"
+                value={sortMode}
+                onChange={(e) =>
+                  onChangeSortMode(e.target.value as SidebarSortMode)
+                }
+                aria-label="Sort or group pairings"
+                title="Sort or group pairings"
+              >
+                <option value="grouped">Grouped</option>
+                <option value="alpha">A–Z</option>
+                <option value="saved">Saved</option>
+              </select>
             </div>
 
             <div className="ts-search-wrap">
-              <Search size={14} strokeWidth={1.8} className="ts-search-icon" aria-hidden="true" />
+              <Search
+                size={14}
+                strokeWidth={1.8}
+                className="ts-search-icon"
+                aria-hidden="true"
+              />
               <input
+                ref={searchInputRef}
                 id="input-search-pairings"
                 type="text"
                 className="ts-search-input"
                 placeholder="Search style, font, or trend…"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Search font pairings"
+                onChange={(e) => onChangeSearch(e.target.value)}
+                aria-label="Search font pairings (press slash to focus)"
               />
-              {searchQuery && (
+              {searchQuery ? (
                 <button
                   id="btn-clear-search"
                   type="button"
                   className="ts-search-clear"
-                  onClick={() => setSearchQuery('')}
+                  onClick={() => onChangeSearch('')}
                   aria-label="Clear search"
+                  title="Clear search"
                 >
                   <X size={12} strokeWidth={2} />
                 </button>
+              ) : (
+                <kbd className="ts-search-kbd" aria-hidden="true">
+                  /
+                </kbd>
               )}
             </div>
 
             <div
               className="ts-category-pills"
               role="tablist"
-              aria-label="Pairing categories"
+              aria-label="Filter pairings by design style"
             >
               {PAIRING_CATEGORIES.map((cat) => {
                 const active = selectedCategory === cat.id;
@@ -264,7 +296,7 @@ export function ControlSidebar({
                     role="tab"
                     aria-selected={active}
                     className={`ts-cat-pill${active ? ' is-active' : ''}`}
-                    onClick={() => setSelectedCategory(cat.id)}
+                    onClick={() => onSelectCategory(cat.id)}
                   >
                     {cat.shortLabel}
                     {cat.id === 'saved' && savedIds.length > 0
@@ -275,26 +307,23 @@ export function ControlSidebar({
               })}
             </div>
 
-            <div className="ts-preset-browser">
+            <div className="ts-preset-browser" aria-label="Filtered font pairings">
               {filteredPresets.length === 0 ? (
                 <div className="ts-empty-presets">
                   <p>
-                    {selectedCategory === 'saved'
+                    {selectedCategory === 'saved' || sortMode === 'saved'
                       ? 'No saved pairings yet.'
-                      : `No pairings match "${searchQuery}".`}
+                      : 'No pairings match current filters.'}
                   </p>
                   <button
                     type="button"
                     className="ts-link-btn"
-                    onClick={() => {
-                      setSearchQuery('');
-                      setSelectedCategory('all');
-                    }}
+                    onClick={onResetFilters}
                   >
-                    Show all {CURATED_PRESETS.length} pairings
+                    Reset filters
                   </button>
                 </div>
-              ) : selectedCategory === 'all' ? (
+              ) : showGrouped ? (
                 groupedPresets.map((group) => (
                   <div key={group.id} className="ts-preset-group">
                     <div className="ts-preset-group-header">
@@ -314,44 +343,59 @@ export function ControlSidebar({
             </div>
           </section>
 
-          {/* Heading & Body Typography */}
-          <section className="ts-sidebar-section" aria-labelledby="label-typography">
+          {/* Bottom Typography Inspector Dock */}
+          <section
+            className="ts-sidebar-section ts-typography-dock"
+            aria-labelledby="label-typography"
+          >
             <div className="ts-section-header">
-              <span id="label-typography" className="ts-section-label">
-                Typography
+              <span id="label-typography" className="ts-section-label-icon">
+                <SlidersHorizontal size={13} strokeWidth={1.8} aria-hidden="true" />
+                <span>Typography</span>
               </span>
               <button
                 id="btn-swap-fonts"
                 type="button"
                 className="ts-swap-btn"
                 onClick={onSwapFonts}
-                title="Swap Heading and Body fonts"
+                title="Swap Heading and Body font families"
+                aria-label="Swap Heading and Body font families"
               >
                 <ArrowLeftRight size={12} strokeWidth={1.8} />
                 <span>Swap</span>
               </button>
             </div>
 
-            <div className="ts-role-tabs" role="tablist" aria-label="Typography role">
+            <div
+              className="ts-role-tabs ts-role-dock-tabs"
+              role="tablist"
+              aria-label="Select typography role to tune"
+            >
               <button
                 id="tab-role-heading"
                 type="button"
                 role="tab"
                 aria-selected={activeRole === 'heading'}
-                className={`ts-role-tab${activeRole === 'heading' ? ' is-active' : ''}`}
+                className={`ts-role-tab ts-role-dock-btn${activeRole === 'heading' ? ' is-active' : ''}`}
                 onClick={() => setActiveRole('heading')}
+                title="Edit Heading font, weight, line-height, and tracking"
               >
-                Heading
+                <span className="ts-role-dock-title">Heading</span>
+                <span className="ts-role-dock-sub">
+                  {typography.heading.family}
+                </span>
               </button>
               <button
                 id="tab-role-body"
                 type="button"
                 role="tab"
                 aria-selected={activeRole === 'body'}
-                className={`ts-role-tab${activeRole === 'body' ? ' is-active' : ''}`}
+                className={`ts-role-tab ts-role-dock-btn${activeRole === 'body' ? ' is-active' : ''}`}
                 onClick={() => setActiveRole('body')}
+                title="Edit Body font, weight, line-height, and tracking"
               >
-                Body
+                <span className="ts-role-dock-title">Body</span>
+                <span className="ts-role-dock-sub">{typography.body.family}</span>
               </button>
             </div>
 
@@ -708,15 +752,17 @@ export function ControlSidebar({
           </section>
         </div>
 
+        {/* Separated Muted Reset Action */}
         <div className="ts-sidebar-footer">
           <button
             id="btn-reset-preset"
             type="button"
             className="ts-reset-btn"
             onClick={onResetPreset}
+            title="Restore the active pairing's default weights, spacing, and clamp() scale"
           >
             <RotateCcw size={13} strokeWidth={1.7} />
-            <span>Reset Preset</span>
+            <span>Reset Preset Defaults</span>
           </button>
         </div>
       </aside>
