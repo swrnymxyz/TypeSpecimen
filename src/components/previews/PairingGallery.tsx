@@ -18,7 +18,7 @@ interface PairingGalleryProps {
   activePresetId: string;
   savedIds: string[];
   onToggleSave: (presetId: string) => void;
-  onApplyPreset: (presetId: string, openHero?: boolean) => void;
+  onApplyPreset: (presetId: string) => void;
 }
 
 interface GalleryCardProps {
@@ -26,7 +26,7 @@ interface GalleryCardProps {
   isActive: boolean;
   isSaved: boolean;
   onToggleSave: (id: string) => void;
-  onApply: (id: string, openHero?: boolean) => void;
+  onApply: (id: string) => void;
 }
 
 function GalleryCard({
@@ -97,7 +97,7 @@ function GalleryCard({
       <button
         type="button"
         className="ts-gallery-specimen-btn"
-        onClick={() => onApply(preset.id, false)}
+        onClick={() => onApply(preset.id)}
       >
         <h2
           className="ts-gallery-headline"
@@ -156,15 +156,15 @@ function GalleryCard({
         <button
           type="button"
           className={`ts-gallery-apply-btn${isActive ? ' is-active' : ''}`}
-          onClick={() => onApply(preset.id, true)}
+          onClick={() => onApply(preset.id)}
         >
           {isActive ? (
             <>
               <Check size={13} strokeWidth={2.2} />
-              <span>Active</span>
+              <span>Open in Hero</span>
             </>
           ) : (
-            <span>Open in Studio</span>
+            <span>Preview in Hero</span>
           )}
         </button>
       </div>

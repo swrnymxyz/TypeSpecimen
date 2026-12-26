@@ -65,7 +65,7 @@ function snapWeight(family: string, desiredWeight: number): number {
 export function App() {
   const [theme, setTheme] = useState<ThemeMode>('light');
   const [viewport, setViewport] = useState<ViewportMode>('desktop');
-  const [activeLayout, setActiveLayout] = useState<PreviewLayout>('hero');
+  const [activeLayout, setActiveLayout] = useState<PreviewLayout>('gallery');
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
   const [exportOpen, setExportOpen] = useState<boolean>(false);
@@ -137,18 +137,21 @@ export function App() {
   const handleSelectPreset = useCallback((presetId: string) => {
     setActivePresetId(presetId);
     setTypography(clonePresetTypography(presetId));
+    setActiveLayout((current) => {
+      if (current === 'gallery') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return 'hero';
+      }
+      return current;
+    });
   }, []);
 
-  const handleApplyFromGallery = useCallback(
-    (presetId: string, openHero = false) => {
-      setActivePresetId(presetId);
-      setTypography(clonePresetTypography(presetId));
-      if (openHero) {
-        setActiveLayout('hero');
-      }
-    },
-    []
-  );
+  const handleApplyFromGallery = useCallback((presetId: string) => {
+    setActivePresetId(presetId);
+    setTypography(clonePresetTypography(presetId));
+    setActiveLayout('hero');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const handleToggleSave = useCallback((presetId: string) => {
     setSavedIds((prev) => {

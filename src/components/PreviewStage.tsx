@@ -41,10 +41,10 @@ interface PreviewStageProps {
 }
 
 const LAYOUT_TABS: { id: PreviewLayout; label: string }[] = [
+  { id: 'gallery', label: 'Gallery' },
   { id: 'hero', label: 'Hero' },
   { id: 'article', label: 'Article' },
   { id: 'cards', label: 'UI Cards' },
-  { id: 'gallery', label: 'Gallery' },
 ];
 
 export function PreviewStage({
@@ -173,8 +173,11 @@ export function PreviewStage({
       <div className={`ts-stage-shell ${viewportClass}`}>
         {!welcomeDismissed && (
           <WelcomeBanner
+            activeLayout={activeLayout}
             onDismiss={onDismissWelcome}
-            onOpenGallery={() => onChangeLayout('gallery')}
+            onPrimaryAction={() =>
+              onChangeLayout(activeLayout === 'gallery' ? 'hero' : 'gallery')
+            }
             onOpenGuide={onOpenGuide}
           />
         )}
@@ -240,7 +243,7 @@ export function PreviewStage({
         >
           <div
             id="specimen-canvas"
-            className={`ts-specimen-canvas${isFontLoading ? ' is-font-loading' : ''}`}
+            className={`ts-specimen-canvas${isFontLoading && activeLayout !== 'gallery' ? ' is-font-loading' : ''}`}
           >
             <div ref={layoutContentRef}>
               {activeLayout === 'hero' && (
@@ -272,15 +275,19 @@ export function PreviewStage({
             </div>
           </div>
 
-          <SpecimenWaterfall
-            typography={typography}
-            stageWidthPx={stageWidthPx}
-          />
+          {activeLayout !== 'gallery' && (
+            <>
+              <SpecimenWaterfall
+                typography={typography}
+                stageWidthPx={stageWidthPx}
+              />
 
-          <ScrollRevealDemo
-            typography={typography}
-            activeLayout={activeLayout}
-          />
+              <ScrollRevealDemo
+                typography={typography}
+                activeLayout={activeLayout}
+              />
+            </>
+          )}
         </div>
 
         <footer className="ts-footer" role="contentinfo">

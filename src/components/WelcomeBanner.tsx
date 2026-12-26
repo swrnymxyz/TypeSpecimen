@@ -1,16 +1,21 @@
 import { Code2, LayoutGrid, SlidersHorizontal, X } from 'lucide-react';
+import type { PreviewLayout } from '../types/typography';
 
 interface WelcomeBannerProps {
+  activeLayout: PreviewLayout;
   onDismiss: () => void;
-  onOpenGallery: () => void;
+  onPrimaryAction: () => void;
   onOpenGuide: () => void;
 }
 
 export function WelcomeBanner({
+  activeLayout,
   onDismiss,
-  onOpenGallery,
+  onPrimaryAction,
   onOpenGuide,
 }: WelcomeBannerProps) {
+  const onGallery = activeLayout === 'gallery';
+
   return (
     <section
       id="welcome-banner"
@@ -28,9 +33,9 @@ export function WelcomeBanner({
           <p className="ts-welcome-desc">
             Built for <strong>graphic designers</strong>,{' '}
             <strong>UI/UX designers</strong>, and <strong>developers</strong> to
-            compare 44 curated Google Font pairings on real layouts, fine-tune
-            responsive <code>clamp()</code> scales, and grab fonts or ready-to-use
-            CSS &amp; Tailwind code.
+            compare 44 curated Google Font pairings side by side, customize fluid{' '}
+            <code>clamp()</code> scales on real layouts, and grab fonts or
+            ready-to-use CSS &amp; Tailwind code.
           </p>
         </div>
 
@@ -54,8 +59,8 @@ export function WelcomeBanner({
           <div>
             <div className="ts-welcome-step-title">1. Pick a Pairing</div>
             <p className="ts-welcome-step-text">
-              Filter 44 pairings by design trend on the left or compare them side
-              by side in the Gallery.
+              Click any pairing below to open it in the live Hero playground, or
+              filter by trend and font style.
             </p>
           </div>
         </div>
@@ -80,7 +85,7 @@ export function WelcomeBanner({
           <div>
             <div className="ts-welcome-step-title">3. Export or Download</div>
             <p className="ts-welcome-step-text">
-              Click any font to download for Figma &amp; Illustrator, or hit{' '}
+              Click any font chip to download for Figma &amp; Illustrator, or hit{' '}
               <strong>Export Code</strong> for live CSS &amp; Tailwind tokens.
             </p>
           </div>
@@ -89,12 +94,12 @@ export function WelcomeBanner({
 
       <div className="ts-welcome-actions">
         <button
-          id="btn-welcome-gallery"
+          id="btn-welcome-primary"
           type="button"
           className="ts-welcome-primary"
-          onClick={onOpenGallery}
+          onClick={onPrimaryAction}
         >
-          Browse 44 Pairings
+          {onGallery ? 'Open Live Playground' : 'Browse All 44 Pairings'}
         </button>
         <button
           id="btn-welcome-guide"
