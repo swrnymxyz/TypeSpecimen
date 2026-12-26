@@ -1,4 +1,6 @@
 import {
+  ArrowLeftRight,
+  Bookmark,
   ChevronDown,
   ChevronUp,
   Italic,
@@ -30,8 +32,11 @@ interface ControlSidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   activePresetId: string;
+  savedIds: string[];
+  onToggleSave: (presetId: string) => void;
   onSelectPreset: (presetId: string) => void;
   typography: TypographyState;
+  onSwapFonts: () => void;
   onUpdateRole: (role: 'heading' | 'body', patch: Partial<TypeRoleSettings>) => void;
   onUpdateClamp: (role: 'heading' | 'body', patch: Partial<ClampConfig>) => void;
   copy: SpecimenCopy;
@@ -51,8 +56,11 @@ export function ControlSidebar({
   mobileOpen,
   onCloseMobile,
   activePresetId,
+  savedIds,
+  onToggleSave,
   onSelectPreset,
   typography,
+  onSwapFonts,
   onUpdateRole,
   onUpdateClamp,
   copy,
@@ -69,9 +77,11 @@ export function ControlSidebar({
   const filteredPresets = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return CURATED_PRESETS.filter((preset) => {
-      const matchesCat =
-        selectedCategory === 'all' || preset.category === selectedCategory;
-      if (!matchesCat) return false;
+      if (selectedCategory === 'saved') {
+        if (!savedIds.includes(preset.id)) return false;
+      } else if (selectedCategory !== 'all' && preset.category !== selectedCategory) {
+        return false;
+      }
       if (!q) return true;
 
       const catMeta = PAIRING_CATEGORIES.find((c) => c.id === preset.category);
@@ -79,6 +89,7 @@ export function ControlSidebar({
         preset.name,
         preset.subtitle,
         preset.useCase,
+        preset.sampleTitle,
         preset.heading.family,
         preset.body.family,
         catMeta?.label ?? '',
@@ -87,12 +98,12 @@ export function ControlSidebar({
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [selectedCategory, searchQuery]);
+  }, [selectedCategory, searchQuery, savedIds]);
 
   const groupedPresets = useMemo(() => {
     const groups: { id: string; label: string; items: TypePreset[] }[] = [];
     for (const cat of PAIRING_CATEGORIES) {
-      if (cat.id === 'all') continue;
+      if (cat.id === 'all' || cat.id === 'saved') continue;
       const items = filteredPresets.filter((p) => p.category === cat.id);
       if (items.length > 0) {
         groups.push({ id: cat.id, label: cat.label, items });
@@ -129,31 +140,50 @@ export function ControlSidebar({
 
   const renderPresetCard = (preset: TypePreset) => {
     const isActive = preset.id === activePresetId;
+    const isSaved = savedIds.includes(preset.id);
     return (
-      <button
+      <div
         key={preset.id}
-        id={`preset-${preset.id}`}
-        type="button"
-        className={`ts-preset-card${isActive ? ' is-active' : ''}`}
-        onClick={() => onSelectPreset(preset.id)}
-        aria-pressed={isActive}
+        className={`ts-preset-row${isActive ? ' is-active' : ''}`}
       >
-        <div className="ts-preset-info">
-          <span className="ts-preset-name">{preset.name}</span>
-          <span className="ts-preset-tag">{preset.subtitle}</span>
-          <span className="ts-preset-usecase">{preset.useCase}</span>
-        </div>
-        <span
-          className="ts-preset-glyph"
-          style={{
-            fontFamily: `'${preset.heading.family}', sans-serif`,
-            fontWeight: preset.heading.weight,
-          }}
-          aria-hidden="true"
+        <button
+          id={`preset-${preset.id}`}
+          type="button"
+          className="ts-preset-card"
+          onClick={() => onSelectPreset(preset.id)}
+          aria-pressed={isActive}
         >
-          Aa
-        </span>
-      </button>
+          <div className="ts-preset-info">
+            <span className="ts-preset-name">{preset.name}</span>
+            <span className="ts-preset-tag">{preset.subtitle}</span>
+            <span className="ts-preset-usecase">{preset.useCase}</span>
+          </div>
+          <span
+            className="ts-preset-glyph"
+            style={{
+              fontFamily: `'${preset.heading.family}', sans-serif`,
+              fontWeight: preset.heading.weight,
+            }}
+            aria-hidden="true"
+          >
+            Aa
+          </span>
+        </button>
+        <button
+          type="button"
+          className={`ts-preset-save-btn${isSaved ? ' is-saved' : ''}`}
+          onClick={() => onToggleSave(preset.id)}
+          aria-label={isSaved ? `Unsave ${preset.name}` : `Save ${preset.name}`}
+          aria-pressed={isSaved}
+          title={isSaved ? 'Remove bookmark' : 'Save pairing'}
+        >
+          <Bookmark
+            size={12}
+            strokeWidth={1.8}
+            fill={isSaved ? 'currentColor' : 'none'}
+          />
+        </button>
+      </div>
     );
   };
 
@@ -184,7 +214,7 @@ export function ControlSidebar({
         </div>
 
         <div className="ts-sidebar-scroll">
-          {/* Curated Pairings Library with Categories & Search */}
+          {/* Curated Pairings Library with Categories, Saved & Search */}
           <section className="ts-sidebar-section" aria-labelledby="label-presets">
             <div className="ts-section-header">
               <span id="label-presets" className="ts-section-label">
@@ -195,7 +225,6 @@ export function ControlSidebar({
               </span>
             </div>
 
-            {/* Apple-Style Search Bar */}
             <div className="ts-search-wrap">
               <Search size={14} strokeWidth={1.8} className="ts-search-icon" aria-hidden="true" />
               <input
@@ -220,7 +249,6 @@ export function ControlSidebar({
               )}
             </div>
 
-            {/* Design Trend Category Filter Pills */}
             <div
               className="ts-category-pills"
               role="tablist"
@@ -239,16 +267,22 @@ export function ControlSidebar({
                     onClick={() => setSelectedCategory(cat.id)}
                   >
                     {cat.shortLabel}
+                    {cat.id === 'saved' && savedIds.length > 0
+                      ? ` (${savedIds.length})`
+                      : ''}
                   </button>
                 );
               })}
             </div>
 
-            {/* Scrollable Categorized Pairing Browser */}
             <div className="ts-preset-browser">
               {filteredPresets.length === 0 ? (
                 <div className="ts-empty-presets">
-                  <p>No pairings match &ldquo;{searchQuery}&rdquo;.</p>
+                  <p>
+                    {selectedCategory === 'saved'
+                      ? 'No saved pairings yet.'
+                      : `No pairings match "${searchQuery}".`}
+                  </p>
                   <button
                     type="button"
                     className="ts-link-btn"
@@ -286,9 +320,16 @@ export function ControlSidebar({
               <span id="label-typography" className="ts-section-label">
                 Typography
               </span>
-              <span className="ts-section-meta">
-                {roleFontMeta?.classification ?? 'Custom'}
-              </span>
+              <button
+                id="btn-swap-fonts"
+                type="button"
+                className="ts-swap-btn"
+                onClick={onSwapFonts}
+                title="Swap Heading and Body fonts"
+              >
+                <ArrowLeftRight size={12} strokeWidth={1.8} />
+                <span>Swap</span>
+              </button>
             </div>
 
             <div className="ts-role-tabs" role="tablist" aria-label="Typography role">

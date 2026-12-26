@@ -1,8 +1,9 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUpRight } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { useEffect, useRef } from 'react';
-import { getFontFallbackStack } from '../data/presets';
+import { getFontFallbackStack, getGoogleFontPageUrl } from '../data/presets';
 import type {
   PreviewLayout,
   SpecimenCopy,
@@ -12,6 +13,7 @@ import type {
 import { formatClampCss, scaleClamp } from '../utils/codeExport';
 import { ArticlePreview } from './previews/ArticlePreview';
 import { HeroPreview } from './previews/HeroPreview';
+import { PairingGallery } from './previews/PairingGallery';
 import { UiCardPreview } from './previews/UiCardPreview';
 import { ScrollRevealDemo } from './ScrollRevealDemo';
 import { SpecimenWaterfall } from './SpecimenWaterfall';
@@ -23,6 +25,10 @@ interface PreviewStageProps {
   copy: SpecimenCopy;
   activeLayout: PreviewLayout;
   onChangeLayout: (layout: PreviewLayout) => void;
+  activePresetId: string;
+  savedIds: string[];
+  onToggleSave: (presetId: string) => void;
+  onApplyFromGallery: (presetId: string, openHero?: boolean) => void;
   viewport: ViewportMode;
   stageWidthPx: number;
   onStageWidthChange: (width: number) => void;
@@ -34,6 +40,7 @@ const LAYOUT_TABS: { id: PreviewLayout; label: string }[] = [
   { id: 'hero', label: 'Hero' },
   { id: 'article', label: 'Article' },
   { id: 'cards', label: 'UI Cards' },
+  { id: 'gallery', label: 'Gallery' },
 ];
 
 export function PreviewStage({
@@ -41,6 +48,10 @@ export function PreviewStage({
   copy,
   activeLayout,
   onChangeLayout,
+  activePresetId,
+  savedIds,
+  onToggleSave,
+  onApplyFromGallery,
   viewport,
   stageWidthPx,
   onStageWidthChange,
@@ -178,9 +189,29 @@ export function PreviewStage({
           </div>
 
           <div className="ts-stage-meta">
-            <span>
-              {heading.family} + {body.family}
-            </span>
+            <div className="ts-stage-font-links">
+              <a
+                href={getGoogleFontPageUrl(heading.family)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ts-stage-font-link"
+                title={`Get ${heading.family} on Google Fonts`}
+              >
+                <span>{heading.family}</span>
+                <ArrowUpRight size={11} strokeWidth={1.8} />
+              </a>
+              <span aria-hidden="true">+</span>
+              <a
+                href={getGoogleFontPageUrl(body.family)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ts-stage-font-link"
+                title={`Get ${body.family} on Google Fonts`}
+              >
+                <span>{body.family}</span>
+                <ArrowUpRight size={11} strokeWidth={1.8} />
+              </a>
+            </div>
             <span id="stage-width-readout" className="ts-stage-pill">
               {Math.round(stageWidthPx)}px · {effectiveViewportLabel}
             </span>
@@ -213,6 +244,15 @@ export function PreviewStage({
 
               {activeLayout === 'cards' && (
                 <UiCardPreview copy={copy} typography={typography} />
+              )}
+
+              {activeLayout === 'gallery' && (
+                <PairingGallery
+                  activePresetId={activePresetId}
+                  savedIds={savedIds}
+                  onToggleSave={onToggleSave}
+                  onApplyPreset={onApplyFromGallery}
+                />
               )}
             </div>
           </div>

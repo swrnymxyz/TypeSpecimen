@@ -1,12 +1,14 @@
 import type {
   FontOption,
   PairingCategoryMeta,
+  PairingStructure,
   SpecimenCopy,
   TypePreset,
 } from '../types/typography';
 
 export const PAIRING_CATEGORIES: PairingCategoryMeta[] = [
   { id: 'all', label: 'All Pairings', shortLabel: 'All' },
+  { id: 'saved', label: 'Saved Favorites', shortLabel: 'Saved' },
   { id: 'ui-product', label: 'UI & Product', shortLabel: 'UI & Product' },
   { id: 'editorial', label: 'Editorial & Luxury', shortLabel: 'Editorial' },
   { id: 'swiss', label: 'Swiss & Minimal', shortLabel: 'Swiss' },
@@ -16,8 +18,17 @@ export const PAIRING_CATEGORIES: PairingCategoryMeta[] = [
   { id: 'publishing', label: 'Publishing & Long-Form', shortLabel: 'Publishing' },
 ];
 
+export const PAIRING_STRUCTURES: { id: PairingStructure; label: string }[] = [
+  { id: 'all', label: 'All Types' },
+  { id: 'serif-sans', label: 'Serif + Sans' },
+  { id: 'sans-sans', label: 'Sans + Sans' },
+  { id: 'sans-serif', label: 'Sans + Serif' },
+  { id: 'display', label: 'Display' },
+  { id: 'mono', label: 'Monospace' },
+];
+
 export const FONT_CATALOG: FontOption[] = [
-  // Sans-Serif (UI & Geometric)
+  // Sans-Serif (UI, Geometric & Grotesk)
   {
     family: 'Plus Jakarta Sans',
     category: 'sans-serif',
@@ -38,6 +49,27 @@ export const FONT_CATALOG: FontOption[] = [
     weights: [300, 400, 500, 600, 700],
     hasItalic: true,
     classification: 'Low-Contrast Geometric',
+  },
+  {
+    family: 'Poppins',
+    category: 'sans-serif',
+    weights: [300, 400, 500, 600, 700],
+    hasItalic: true,
+    classification: 'Geometric Product Sans',
+  },
+  {
+    family: 'Urbanist',
+    category: 'sans-serif',
+    weights: [300, 400, 500, 600, 700],
+    hasItalic: true,
+    classification: 'Modernist Geometric',
+  },
+  {
+    family: 'Montserrat',
+    category: 'sans-serif',
+    weights: [300, 400, 500, 600, 700, 800],
+    hasItalic: true,
+    classification: 'Urban Geometric Sans',
   },
   {
     family: 'Manrope',
@@ -82,6 +114,48 @@ export const FONT_CATALOG: FontOption[] = [
     classification: 'Clean Geometric Sans',
   },
   {
+    family: 'Rubik',
+    category: 'sans-serif',
+    weights: [300, 400, 500, 600, 700],
+    hasItalic: true,
+    classification: 'Rounded Geometric',
+  },
+  {
+    family: 'Mulish',
+    category: 'sans-serif',
+    weights: [300, 400, 500, 600, 700],
+    hasItalic: true,
+    classification: 'Minimal Humanist Sans',
+  },
+  {
+    family: 'Raleway',
+    category: 'sans-serif',
+    weights: [300, 400, 500, 600, 700],
+    hasItalic: true,
+    classification: 'Elegant Neo-Geometric',
+  },
+  {
+    family: 'Lato',
+    category: 'sans-serif',
+    weights: [300, 400, 700],
+    hasItalic: true,
+    classification: 'Warm Corporate Sans',
+  },
+  {
+    family: 'Roboto',
+    category: 'sans-serif',
+    weights: [300, 400, 500, 700],
+    hasItalic: true,
+    classification: 'System Neo-Grotesk',
+  },
+  {
+    family: 'Epilogue',
+    category: 'sans-serif',
+    weights: [400, 500, 600, 700, 800],
+    hasItalic: true,
+    classification: 'Contemporary Sans',
+  },
+  {
     family: 'Space Grotesk',
     category: 'sans-serif',
     weights: [300, 400, 500, 600, 700],
@@ -101,6 +175,20 @@ export const FONT_CATALOG: FontOption[] = [
     weights: [400, 500, 600, 700, 800],
     hasItalic: true,
     classification: 'Grotesque Headline',
+  },
+  {
+    family: 'Archivo Black',
+    category: 'sans-serif',
+    weights: [400],
+    hasItalic: false,
+    classification: 'Heavy Grotesque Display',
+  },
+  {
+    family: 'Chivo',
+    category: 'sans-serif',
+    weights: [400, 500, 600, 700],
+    hasItalic: true,
+    classification: 'Strong Grotesque',
   },
   {
     family: 'Jost',
@@ -152,6 +240,13 @@ export const FONT_CATALOG: FontOption[] = [
     classification: 'Condensed Poster',
   },
   {
+    family: 'Bebas Neue',
+    category: 'sans-serif',
+    weights: [400],
+    hasItalic: false,
+    classification: 'All-Caps Display',
+  },
+  {
     family: 'Oswald',
     category: 'sans-serif',
     weights: [300, 400, 500, 600, 700],
@@ -194,7 +289,14 @@ export const FONT_CATALOG: FontOption[] = [
     classification: 'Quirky Grotesque',
   },
 
-  // Serifs (Editorial, Brand, Publishing)
+  // Serifs (Editorial, Display, Brand & Publishing)
+  {
+    family: 'Gloock',
+    category: 'serif',
+    weights: [400],
+    hasItalic: false,
+    classification: 'High-Contrast Display Serif',
+  },
   {
     family: 'Cormorant Garamond',
     category: 'serif',
@@ -224,6 +326,13 @@ export const FONT_CATALOG: FontOption[] = [
     classification: 'Modern Didone',
   },
   {
+    family: 'Abril Fatface',
+    category: 'serif',
+    weights: [400],
+    hasItalic: false,
+    classification: 'Bold Fatface Display',
+  },
+  {
     family: 'Fraunces',
     category: 'serif',
     weights: [300, 400, 500, 600, 700],
@@ -236,6 +345,27 @@ export const FONT_CATALOG: FontOption[] = [
     weights: [400],
     hasItalic: true,
     classification: 'High-Contrast Serif',
+  },
+  {
+    family: 'Prata',
+    category: 'serif',
+    weights: [400],
+    hasItalic: false,
+    classification: 'Didone Elegance',
+  },
+  {
+    family: 'Ovo',
+    category: 'serif',
+    weights: [400],
+    hasItalic: false,
+    classification: 'Calm Book Serif',
+  },
+  {
+    family: 'Baskervville',
+    category: 'serif',
+    weights: [400],
+    hasItalic: true,
+    classification: 'Classic Transitional',
   },
   {
     family: 'Libre Baskerville',
@@ -258,6 +388,13 @@ export const FONT_CATALOG: FontOption[] = [
     weights: [400],
     hasItalic: false,
     classification: 'Heavy Retro Serif',
+  },
+  {
+    family: 'Bitter',
+    category: 'serif',
+    weights: [300, 400, 500, 600, 700],
+    hasItalic: true,
+    classification: 'Screen Slab Serif',
   },
   {
     family: 'Newsreader',
@@ -303,6 +440,13 @@ export const FONT_CATALOG: FontOption[] = [
     hasItalic: true,
     classification: 'Technical Mono',
   },
+  {
+    family: 'Space Mono',
+    category: 'monospace',
+    weights: [400, 700],
+    hasItalic: true,
+    classification: 'Editorial Mono',
+  },
 ];
 
 export const FONT_MAP: Record<string, FontOption> = Object.fromEntries(
@@ -310,13 +454,17 @@ export const FONT_MAP: Record<string, FontOption> = Object.fromEntries(
 );
 
 export const CURATED_PRESETS: TypePreset[] = [
-  // ── UI & Product (5) ───────────────────────────────────────────────────────
+  // ── UI & Product (8) ───────────────────────────────────────────────────────
   {
     id: 'product-clean',
     name: 'Product Clean',
     subtitle: 'Plus Jakarta Sans + Inter',
     category: 'ui-product',
+    structure: 'sans-sans',
     useCase: 'iOS Apps · SaaS · Dashboards',
+    sampleTitle: 'Ship faster with quiet clarity',
+    sampleBody:
+      'Balanced geometric headings paired with neutral UI legibility across dense interfaces.',
     heading: {
       family: 'Plus Jakarta Sans',
       weight: 600,
@@ -337,11 +485,73 @@ export const CURATED_PRESETS: TypePreset[] = [
     },
   },
   {
+    id: 'urbanist-open',
+    name: 'Booking & Schedule',
+    subtitle: 'Urbanist + Open Sans',
+    category: 'ui-product',
+    structure: 'sans-sans',
+    useCase: 'Consumer Apps · Booking · Health',
+    sampleTitle: 'Pick a time that works',
+    sampleBody:
+      'Three openings this week. Tap one and get a gentle reminder the evening before.',
+    heading: {
+      family: 'Urbanist',
+      weight: 600,
+      italic: false,
+      lineHeight: 1.08,
+      letterSpacing: -0.025,
+      textTransform: 'none',
+      clamp: { minRem: 2.3, preferredVw: 5.0, maxRem: 4.4 },
+    },
+    body: {
+      family: 'Open Sans',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.62,
+      letterSpacing: 0,
+      textTransform: 'none',
+      clamp: { minRem: 0.95, preferredVw: 1.12, maxRem: 1.05 },
+    },
+  },
+  {
+    id: 'poppins-inter',
+    name: 'Startup Classic',
+    subtitle: 'Poppins + Inter',
+    category: 'ui-product',
+    structure: 'sans-sans',
+    useCase: 'Landing Pages · SaaS · Growth',
+    sampleTitle: 'Workspaces that feel effortless',
+    sampleBody:
+      'Friendly circular display geometry grounded by crisp UI body readability.',
+    heading: {
+      family: 'Poppins',
+      weight: 600,
+      italic: false,
+      lineHeight: 1.08,
+      letterSpacing: -0.028,
+      textTransform: 'none',
+      clamp: { minRem: 2.25, preferredVw: 4.9, maxRem: 4.35 },
+    },
+    body: {
+      family: 'Inter',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.6,
+      letterSpacing: -0.008,
+      textTransform: 'none',
+      clamp: { minRem: 0.95, preferredVw: 1.12, maxRem: 1.0625 },
+    },
+  },
+  {
     id: 'calm-saas',
     name: 'Calm SaaS',
     subtitle: 'DM Sans + Inter',
     category: 'ui-product',
+    structure: 'sans-sans',
     useCase: 'Web Apps · Productivity · Tools',
+    sampleTitle: 'Focus on the work that matters',
+    sampleBody:
+      'Low-contrast geometric titles with ultra-clean system readability at small sizes.',
     heading: {
       family: 'DM Sans',
       weight: 600,
@@ -366,7 +576,11 @@ export const CURATED_PRESETS: TypePreset[] = [
     name: 'Fintech Clarity',
     subtitle: 'Manrope + Public Sans',
     category: 'ui-product',
+    structure: 'sans-sans',
     useCase: 'Fintech · Banking · Analytics',
+    sampleTitle: 'Instant treasury visibility',
+    sampleBody:
+      'Precision tabular numerals and calm hierarchy built for high-trust financial interfaces.',
     heading: {
       family: 'Manrope',
       weight: 700,
@@ -391,7 +605,11 @@ export const CURATED_PRESETS: TypePreset[] = [
     name: 'Consumer Friendly',
     subtitle: 'Outfit + Figtree',
     category: 'ui-product',
+    structure: 'sans-sans',
     useCase: 'Mobile Apps · Onboarding · Social',
+    sampleTitle: 'Plan your weekend in seconds',
+    sampleBody:
+      'Warm geometric shapes that make onboarding flows and mobile cards feel inviting.',
     heading: {
       family: 'Outfit',
       weight: 600,
@@ -412,11 +630,44 @@ export const CURATED_PRESETS: TypePreset[] = [
     },
   },
   {
+    id: 'rubik-karla',
+    name: 'Playful Product',
+    subtitle: 'Rubik + Karla',
+    category: 'ui-product',
+    structure: 'sans-sans',
+    useCase: 'EdTech · Consumer · Community',
+    sampleTitle: 'Volunteer shifts, filled in a day',
+    sampleBody:
+      'Softly rounded headlines paired with approachable grotesque copy for community apps.',
+    heading: {
+      family: 'Rubik',
+      weight: 600,
+      italic: false,
+      lineHeight: 1.08,
+      letterSpacing: -0.02,
+      textTransform: 'none',
+      clamp: { minRem: 2.25, preferredVw: 4.9, maxRem: 4.35 },
+    },
+    body: {
+      family: 'Karla',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.62,
+      letterSpacing: -0.005,
+      textTransform: 'none',
+      clamp: { minRem: 0.95, preferredVw: 1.15, maxRem: 1.0625 },
+    },
+  },
+  {
     id: 'nordic-interface',
     name: 'Nordic Interface',
     subtitle: 'Onest + Albert Sans',
     category: 'ui-product',
+    structure: 'sans-sans',
     useCase: 'Design Systems · Portals · B2B',
+    sampleTitle: 'Modular systems without clutter',
+    sampleBody:
+      'Open counters and balanced proportions designed for clean Scandinavian UI aesthetics.',
     heading: {
       family: 'Onest',
       weight: 600,
@@ -437,13 +688,46 @@ export const CURATED_PRESETS: TypePreset[] = [
     },
   },
 
-  // ── Editorial & Luxury (5) ─────────────────────────────────────────────────
+  // ── Editorial & Luxury (8) ─────────────────────────────────────────────────
+  {
+    id: 'gloock-inter',
+    name: 'Feature Story',
+    subtitle: 'Gloock + Inter',
+    category: 'editorial',
+    structure: 'serif-sans',
+    useCase: 'Features · Magazines · Storytelling',
+    sampleTitle: 'Why every ferry runs four minutes late',
+    sampleBody:
+      'On one island route, the delay is built into the timetable. A captain explains the math.',
+    heading: {
+      family: 'Gloock',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.04,
+      letterSpacing: -0.015,
+      textTransform: 'none',
+      clamp: { minRem: 2.5, preferredVw: 5.6, maxRem: 5.0 },
+    },
+    body: {
+      family: 'Inter',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.62,
+      letterSpacing: -0.006,
+      textTransform: 'none',
+      clamp: { minRem: 0.95, preferredVw: 1.12, maxRem: 1.0625 },
+    },
+  },
   {
     id: 'editorial-contrast',
     name: 'Editorial Contrast',
     subtitle: 'Instrument Serif + DM Sans',
     category: 'editorial',
+    structure: 'serif-sans',
     useCase: 'Creative Portfolios · Essays',
+    sampleTitle: 'Quiet forms in modern spaces',
+    sampleBody:
+      'Tall condensed editorial serifs contrasted with clean geometric sans body text.',
     heading: {
       family: 'Instrument Serif',
       weight: 400,
@@ -464,11 +748,44 @@ export const CURATED_PRESETS: TypePreset[] = [
     },
   },
   {
+    id: 'epilogue-baskervville',
+    name: 'Inverted Editorial',
+    subtitle: 'Epilogue + Baskervville',
+    category: 'editorial',
+    structure: 'sans-serif',
+    useCase: 'Essays · Culture · Long-Form',
+    sampleTitle: 'A dairy farm learns to age cheese again',
+    sampleBody:
+      'Bold sans headlines paired with classic book serif body copy for an unexpected editorial twist.',
+    heading: {
+      family: 'Epilogue',
+      weight: 600,
+      italic: false,
+      lineHeight: 1.08,
+      letterSpacing: -0.025,
+      textTransform: 'none',
+      clamp: { minRem: 2.25, preferredVw: 4.9, maxRem: 4.35 },
+    },
+    body: {
+      family: 'Baskervville',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.68,
+      letterSpacing: 0,
+      textTransform: 'none',
+      clamp: { minRem: 1.0, preferredVw: 1.18, maxRem: 1.1 },
+    },
+  },
+  {
     id: 'high-fashion',
     name: 'High Fashion',
     subtitle: 'Cormorant Garamond + Inter',
     category: 'editorial',
+    structure: 'serif-sans',
     useCase: 'Luxury · Lookbooks · Couture',
+    sampleTitle: 'Autumn silhouettes in motion',
+    sampleBody:
+      'Razor-fine serif hairlines balanced by clean modern UI typography.',
     heading: {
       family: 'Cormorant Garamond',
       weight: 500,
@@ -493,7 +810,11 @@ export const CURATED_PRESETS: TypePreset[] = [
     name: 'Modern Magazine',
     subtitle: 'Playfair Display + Plus Jakarta Sans',
     category: 'editorial',
+    structure: 'serif-sans',
     useCase: 'Culture · Digital Zines · Hospitality',
+    sampleTitle: 'Inside the new design studios',
+    sampleBody:
+      'Expressive transitional headlines anchored by crisp contemporary sans paragraphs.',
     heading: {
       family: 'Playfair Display',
       weight: 500,
@@ -518,7 +839,11 @@ export const CURATED_PRESETS: TypePreset[] = [
     name: 'Didone Gallery',
     subtitle: 'Bodoni Moda + Work Sans',
     category: 'editorial',
+    structure: 'serif-sans',
     useCase: 'Exhibitions · Jewelry · Art',
+    sampleTitle: 'Sculpture in natural light',
+    sampleBody:
+      'Dramatic thick-and-thin Didone strokes paired with neutral studio sans.',
     heading: {
       family: 'Bodoni Moda',
       weight: 500,
@@ -539,11 +864,44 @@ export const CURATED_PRESETS: TypePreset[] = [
     },
   },
   {
+    id: 'prata-lato',
+    name: 'Fine Hospitality',
+    subtitle: 'Prata + Lato',
+    category: 'editorial',
+    structure: 'serif-sans',
+    useCase: 'Hotels · Architecture · Luxury',
+    sampleTitle: 'Coastal suites overlooking the bay',
+    sampleBody:
+      'Refined teardrop serif forms matched with warm, legible humanist sans.',
+    heading: {
+      family: 'Prata',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.1,
+      letterSpacing: -0.015,
+      textTransform: 'none',
+      clamp: { minRem: 2.35, preferredVw: 5.1, maxRem: 4.6 },
+    },
+    body: {
+      family: 'Lato',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.65,
+      letterSpacing: 0,
+      textTransform: 'none',
+      clamp: { minRem: 0.975, preferredVw: 1.15, maxRem: 1.0625 },
+    },
+  },
+  {
     id: 'warm-editorial',
     name: 'Warm Optical',
     subtitle: 'Fraunces + Source Sans 3',
     category: 'editorial',
+    structure: 'serif-sans',
     useCase: 'Print Design · Culinary · Lifestyle',
+    sampleTitle: 'Seasonal recipes from the coast',
+    sampleBody:
+      'Soft old-style curves with generous journalistic legibility across every screen.',
     heading: {
       family: 'Fraunces',
       weight: 500,
@@ -564,13 +922,17 @@ export const CURATED_PRESETS: TypePreset[] = [
     },
   },
 
-  // ── Swiss & Minimal (4) ────────────────────────────────────────────────────
+  // ── Swiss & Minimal (5) ────────────────────────────────────────────────────
   {
     id: 'swiss-grotesk',
     name: 'Zurich Grotesk',
     subtitle: 'Space Grotesk + Work Sans',
     category: 'swiss',
+    structure: 'sans-sans',
     useCase: 'Studios · Architecture · Grids',
+    sampleTitle: 'Precision grids for digital craft',
+    sampleBody:
+      'Distinctive ink-trap character in headlines balanced by understated neutral body copy.',
     heading: {
       family: 'Space Grotesk',
       weight: 600,
@@ -595,7 +957,11 @@ export const CURATED_PRESETS: TypePreset[] = [
     name: 'Neo-Grotesque',
     subtitle: 'Archivo + Inter',
     category: 'swiss',
+    structure: 'sans-sans',
     useCase: 'Swiss Posters · Brand Books',
+    sampleTitle: 'International typographic rhythm',
+    sampleBody:
+      'High-impact neo-grotesque headlines with razor-sharp UI readability.',
     heading: {
       family: 'Archivo',
       weight: 700,
@@ -620,7 +986,11 @@ export const CURATED_PRESETS: TypePreset[] = [
     name: 'Bauhaus Clean',
     subtitle: 'Jost + DM Sans',
     category: 'swiss',
+    structure: 'sans-sans',
     useCase: 'Industrial Design · Furniture',
+    sampleTitle: 'Form follows honest proportion',
+    sampleBody:
+      'Futura-inspired geometric elegance paired with crisp contemporary sans copy.',
     heading: {
       family: 'Jost',
       weight: 500,
@@ -645,7 +1015,11 @@ export const CURATED_PRESETS: TypePreset[] = [
     name: 'Architectural',
     subtitle: 'Barlow + IBM Plex Sans',
     category: 'swiss',
+    structure: 'sans-sans',
     useCase: 'Wayfinding · Industrial · Hardware',
+    sampleTitle: 'Engineered for clarity at scale',
+    sampleBody:
+      'Slightly rounded industrial headlines paired with dependable technical sans.',
     heading: {
       family: 'Barlow',
       weight: 600,
@@ -665,14 +1039,47 @@ export const CURATED_PRESETS: TypePreset[] = [
       clamp: { minRem: 0.95, preferredVw: 1.12, maxRem: 1.0625 },
     },
   },
+  {
+    id: 'montserrat-open',
+    name: 'Geometric Standard',
+    subtitle: 'Montserrat + Open Sans',
+    category: 'swiss',
+    structure: 'sans-sans',
+    useCase: 'Corporate · Decks · Portfolios',
+    sampleTitle: 'Clean visual systems for teams',
+    sampleBody:
+      'A classic Fontpair staple pairing crisp geometric titles with dependable readability.',
+    heading: {
+      family: 'Montserrat',
+      weight: 700,
+      italic: false,
+      lineHeight: 1.08,
+      letterSpacing: -0.025,
+      textTransform: 'none',
+      clamp: { minRem: 2.2, preferredVw: 4.8, maxRem: 4.3 },
+    },
+    body: {
+      family: 'Open Sans',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.64,
+      letterSpacing: 0,
+      textTransform: 'none',
+      clamp: { minRem: 0.95, preferredVw: 1.12, maxRem: 1.0625 },
+    },
+  },
 
-  // ── Tech & Developer (4) ───────────────────────────────────────────────────
+  // ── Tech & Developer (5) ───────────────────────────────────────────────────
   {
     id: 'developer-studio',
     name: 'Developer Studio',
     subtitle: 'Bricolage Grotesque + JetBrains Mono',
     category: 'tech',
+    structure: 'mono',
     useCase: 'DevTools · CLI · Creative Code',
+    sampleTitle: 'Build tools developers love',
+    sampleBody:
+      'Expressive contemporary grotesk headlines paired with precision monospace specs.',
     heading: {
       family: 'Bricolage Grotesque',
       weight: 600,
@@ -697,7 +1104,11 @@ export const CURATED_PRESETS: TypePreset[] = [
     name: 'Terminal Docs',
     subtitle: 'Space Grotesk + IBM Plex Mono',
     category: 'tech',
+    structure: 'mono',
     useCase: 'API Docs · Engineering Blogs',
+    sampleTitle: 'Zero-config edge deployments',
+    sampleBody:
+      'Technical clarity combining geometric display type with crisp monospaced documentation.',
     heading: {
       family: 'Space Grotesk',
       weight: 600,
@@ -718,11 +1129,44 @@ export const CURATED_PRESETS: TypePreset[] = [
     },
   },
   {
+    id: 'chivo-spacemono',
+    name: 'Hardware Lab',
+    subtitle: 'Chivo + Space Mono',
+    category: 'tech',
+    structure: 'mono',
+    useCase: 'Audio Gear · Industrial · Synth',
+    sampleTitle: 'Analog repair & acoustic craft',
+    sampleBody:
+      'Strong grotesque headers grounded by distinctive retro-technical monospace copy.',
+    heading: {
+      family: 'Chivo',
+      weight: 700,
+      italic: false,
+      lineHeight: 1.06,
+      letterSpacing: -0.025,
+      textTransform: 'none',
+      clamp: { minRem: 2.3, preferredVw: 5.0, maxRem: 4.45 },
+    },
+    body: {
+      family: 'Space Mono',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.7,
+      letterSpacing: -0.01,
+      textTransform: 'none',
+      clamp: { minRem: 0.875, preferredVw: 1.0, maxRem: 0.96 },
+    },
+  },
+  {
     id: 'ai-startup',
     name: 'AI & Deep Tech',
     subtitle: 'Sora + Inter',
     category: 'tech',
+    structure: 'sans-sans',
     useCase: 'AI Products · Robotics · Cloud',
+    sampleTitle: 'Intelligence built into every pixel',
+    sampleBody:
+      'Low-x-height futuristic display headlines paired with dependable interface text.',
     heading: {
       family: 'Sora',
       weight: 600,
@@ -747,7 +1191,11 @@ export const CURATED_PRESETS: TypePreset[] = [
     name: 'System Specs',
     subtitle: 'IBM Plex Sans + IBM Plex Mono',
     category: 'tech',
+    structure: 'mono',
     useCase: 'Enterprise · Hardware · Telemetry',
+    sampleTitle: 'Unified telemetry at a glance',
+    sampleBody:
+      'Cohesive superfamily pairing engineered for data-dense consoles and spec sheets.',
     heading: {
       family: 'IBM Plex Sans',
       weight: 600,
@@ -768,13 +1216,17 @@ export const CURATED_PRESETS: TypePreset[] = [
     },
   },
 
-  // ── Brutalist & Poster (4) ─────────────────────────────────────────────────
+  // ── Brutalist & Poster (7) ─────────────────────────────────────────────────
   {
     id: 'bold-display',
     name: 'Bold Display',
     subtitle: 'Syne + Manrope',
     category: 'poster',
+    structure: 'display',
     useCase: 'Agencies · Music · Culture',
+    sampleTitle: 'Sound, space, and movement',
+    sampleBody:
+      'Wide sculptural display geometry paired with ultra-clean modern UI copy.',
     heading: {
       family: 'Syne',
       weight: 700,
@@ -795,11 +1247,73 @@ export const CURATED_PRESETS: TypePreset[] = [
     },
   },
   {
+    id: 'unbounded-albert',
+    name: 'Orbital Display',
+    subtitle: 'Unbounded + Albert Sans',
+    category: 'poster',
+    structure: 'display',
+    useCase: 'Aerospace · Motion · Studios',
+    sampleTitle: 'Tetherwake Orbital Salvage',
+    sampleBody:
+      'Wide kinetic display headlines paired with airy geometric body text.',
+    heading: {
+      family: 'Unbounded',
+      weight: 600,
+      italic: false,
+      lineHeight: 1.06,
+      letterSpacing: -0.03,
+      textTransform: 'none',
+      clamp: { minRem: 2.0, preferredVw: 4.4, maxRem: 3.9 },
+    },
+    body: {
+      family: 'Albert Sans',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.62,
+      letterSpacing: 0,
+      textTransform: 'none',
+      clamp: { minRem: 0.95, preferredVw: 1.12, maxRem: 1.05 },
+    },
+  },
+  {
+    id: 'bebas-montserrat',
+    name: 'Studio Poster',
+    subtitle: 'Bebas Neue + Montserrat',
+    category: 'poster',
+    structure: 'display',
+    useCase: 'Posters · Film · Events',
+    sampleTitle: 'NIGHT RUN ON THE RIVER LOOP',
+    sampleBody:
+      'Tall all-caps display impact paired with sharp geometric sans subtitles.',
+    heading: {
+      family: 'Bebas Neue',
+      weight: 400,
+      italic: false,
+      lineHeight: 0.96,
+      letterSpacing: 0.03,
+      textTransform: 'uppercase',
+      clamp: { minRem: 2.75, preferredVw: 6.4, maxRem: 5.5 },
+    },
+    body: {
+      family: 'Montserrat',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.62,
+      letterSpacing: 0,
+      textTransform: 'none',
+      clamp: { minRem: 0.95, preferredVw: 1.12, maxRem: 1.05 },
+    },
+  },
+  {
     id: 'poster-impact',
     name: 'Poster Impact',
     subtitle: 'Anton + DM Sans',
     category: 'poster',
+    structure: 'display',
     useCase: 'Campaigns · Streetwear · Events',
+    sampleTitle: 'DOCKYARD PRINT COLLECTIVE',
+    sampleBody:
+      'Bold condensed headlines built for posters, lookbooks, and screen-printed zines.',
     heading: {
       family: 'Anton',
       weight: 400,
@@ -820,11 +1334,44 @@ export const CURATED_PRESETS: TypePreset[] = [
     },
   },
   {
+    id: 'archivo-black-roboto',
+    name: 'Heavy Brutalist',
+    subtitle: 'Archivo Black + Roboto',
+    category: 'poster',
+    structure: 'display',
+    useCase: 'Packaging · Graphic Print · Merch',
+    sampleTitle: 'Raw concrete & bold ink',
+    sampleBody:
+      'Ultra-heavy grotesque punch paired with clean utilitarian readability.',
+    heading: {
+      family: 'Archivo Black',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.02,
+      letterSpacing: -0.025,
+      textTransform: 'none',
+      clamp: { minRem: 2.25, preferredVw: 5.0, maxRem: 4.4 },
+    },
+    body: {
+      family: 'Roboto',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.62,
+      letterSpacing: 0,
+      textTransform: 'none',
+      clamp: { minRem: 0.95, preferredVw: 1.12, maxRem: 1.0625 },
+    },
+  },
+  {
     id: 'condensed-loud',
     name: 'Condensed Headline',
     subtitle: 'Oswald + Work Sans',
     category: 'poster',
+    structure: 'display',
     useCase: 'Sports · Festivals · Merch',
+    sampleTitle: 'SUMMER SOUND FESTIVAL 2026',
+    sampleBody:
+      'Tight vertical rhythm for bold event posters and athletic brand graphics.',
     heading: {
       family: 'Oswald',
       weight: 600,
@@ -845,38 +1392,75 @@ export const CURATED_PRESETS: TypePreset[] = [
     },
   },
   {
-    id: 'kinetic-display',
-    name: 'Kinetic Brutalism',
-    subtitle: 'Unbounded + Space Grotesk',
+    id: 'abril-poppins',
+    name: 'Fatface Statement',
+    subtitle: 'Abril Fatface + Poppins',
     category: 'poster',
-    useCase: 'Web3 · Motion · Creative Studios',
+    structure: 'display',
+    useCase: 'Hero Banners · Campaigns · Art',
+    sampleTitle: 'Unmistakable graphic presence',
+    sampleBody:
+      'Dramatic 19th-century poster curves contrasted with crisp modern geometric body copy.',
     heading: {
-      family: 'Unbounded',
-      weight: 600,
-      italic: false,
-      lineHeight: 1.06,
-      letterSpacing: -0.03,
-      textTransform: 'none',
-      clamp: { minRem: 2.0, preferredVw: 4.4, maxRem: 3.9 },
-    },
-    body: {
-      family: 'Space Grotesk',
+      family: 'Abril Fatface',
       weight: 400,
       italic: false,
-      lineHeight: 1.62,
+      lineHeight: 1.06,
       letterSpacing: -0.01,
+      textTransform: 'none',
+      clamp: { minRem: 2.4, preferredVw: 5.4, maxRem: 4.8 },
+    },
+    body: {
+      family: 'Poppins',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.64,
+      letterSpacing: 0,
       textTransform: 'none',
       clamp: { minRem: 0.95, preferredVw: 1.12, maxRem: 1.05 },
     },
   },
 
-  // ── Brand & Packaging (4) ──────────────────────────────────────────────────
+  // ── Brand & Packaging (6) ──────────────────────────────────────────────────
+  {
+    id: 'ovo-mulish',
+    name: 'Calm Wellness',
+    subtitle: 'Ovo + Mulish',
+    category: 'brand',
+    structure: 'serif-sans',
+    useCase: 'Wellness · Skincare · Studios',
+    sampleTitle: 'Restorative yoga by candlelight',
+    sampleBody:
+      'Seventy-five minutes of calm, supported holds with soft light and quiet focus.',
+    heading: {
+      family: 'Ovo',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.1,
+      letterSpacing: -0.015,
+      textTransform: 'none',
+      clamp: { minRem: 2.45, preferredVw: 5.4, maxRem: 4.8 },
+    },
+    body: {
+      family: 'Mulish',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.65,
+      letterSpacing: 0,
+      textTransform: 'none',
+      clamp: { minRem: 0.95, preferredVw: 1.14, maxRem: 1.0625 },
+    },
+  },
   {
     id: 'artisan-brand',
     name: 'Artisan Studio',
     subtitle: 'DM Serif Display + DM Sans',
     category: 'brand',
+    structure: 'serif-sans',
     useCase: 'Skincare · Packaging · D2C',
+    sampleTitle: 'Botanical essentials for daily ritual',
+    sampleBody:
+      'Sculpted high-contrast serif wordmarks paired with minimal modern packaging text.',
     heading: {
       family: 'DM Serif Display',
       weight: 400,
@@ -897,11 +1481,44 @@ export const CURATED_PRESETS: TypePreset[] = [
     },
   },
   {
+    id: 'bitter-raleway',
+    name: 'Local Craft & Delivery',
+    subtitle: 'Bitter + Raleway',
+    category: 'brand',
+    structure: 'serif-sans',
+    useCase: 'Food · Bakeries · Local Services',
+    sampleTitle: 'Fresh groceries for the night shift',
+    sampleBody:
+      'Sturdy slab-serif headlines paired with airy geometric sans descriptions.',
+    heading: {
+      family: 'Bitter',
+      weight: 600,
+      italic: false,
+      lineHeight: 1.1,
+      letterSpacing: -0.02,
+      textTransform: 'none',
+      clamp: { minRem: 2.3, preferredVw: 5.0, maxRem: 4.45 },
+    },
+    body: {
+      family: 'Raleway',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.64,
+      letterSpacing: 0.005,
+      textTransform: 'none',
+      clamp: { minRem: 0.95, preferredVw: 1.14, maxRem: 1.0625 },
+    },
+  },
+  {
     id: 'boutique-heritage',
     name: 'Heritage Label',
     subtitle: 'Libre Baskerville + Source Sans 3',
     category: 'brand',
+    structure: 'serif-sans',
     useCase: 'Coffee · Hospitality · Stationery',
+    sampleTitle: 'Small-batch roasts from the highlands',
+    sampleBody:
+      'Timeless print heritage anchored by friendly, ultra-legible humanist sans.',
     heading: {
       family: 'Libre Baskerville',
       weight: 400,
@@ -926,7 +1543,11 @@ export const CURATED_PRESETS: TypePreset[] = [
     name: 'Botanical Warm',
     subtitle: 'Lora + Nunito Sans',
     category: 'brand',
+    structure: 'serif-sans',
     useCase: 'Wellness · Ceramics · Home Goods',
+    sampleTitle: 'Hand-thrown stoneware for quiet tables',
+    sampleBody:
+      'Calligraphic warmth in display headings balanced by clean everyday sans.',
     heading: {
       family: 'Lora',
       weight: 500,
@@ -951,7 +1572,11 @@ export const CURATED_PRESETS: TypePreset[] = [
     name: 'Retro Modern',
     subtitle: 'Young Serif + Plus Jakarta Sans',
     category: 'brand',
-    useCase: 'Food & Bev · Indie Brands · Posters',
+    structure: 'serif-sans',
+    useCase: 'Food & Bev · Indie Brands · Cafes',
+    sampleTitle: 'Sourdough & roasted seasonal plates',
+    sampleBody:
+      'Chunky vintage-inspired serif charm paired with crisp modern UI clarity.',
     heading: {
       family: 'Young Serif',
       weight: 400,
@@ -972,13 +1597,17 @@ export const CURATED_PRESETS: TypePreset[] = [
     },
   },
 
-  // ── Publishing & Long-Form (4) ─────────────────────────────────────────────
+  // ── Publishing & Long-Form (5) ─────────────────────────────────────────────
   {
     id: 'literary-journal',
     name: 'Literary Journal',
     subtitle: 'Newsreader + Inter',
     category: 'publishing',
+    structure: 'serif-sans',
     useCase: 'Long-Form · Essays · Newsletters',
+    sampleTitle: 'The quiet renaissance of print design',
+    sampleBody:
+      'Optical reading serifs tuned for essays paired with crisp navigation metadata.',
     heading: {
       family: 'Newsreader',
       weight: 400,
@@ -999,11 +1628,44 @@ export const CURATED_PRESETS: TypePreset[] = [
     },
   },
   {
+    id: 'playfair-lato',
+    name: 'Classic Editorial',
+    subtitle: 'Playfair Display + Lato',
+    category: 'publishing',
+    structure: 'serif-sans',
+    useCase: 'Blogs · Feature Articles · Guides',
+    sampleTitle: 'Stories shaped by place and memory',
+    sampleBody:
+      'One of the web’s most beloved pairings for effortless editorial hierarchy.',
+    heading: {
+      family: 'Playfair Display',
+      weight: 600,
+      italic: false,
+      lineHeight: 1.08,
+      letterSpacing: -0.018,
+      textTransform: 'none',
+      clamp: { minRem: 2.35, preferredVw: 5.1, maxRem: 4.6 },
+    },
+    body: {
+      family: 'Lato',
+      weight: 400,
+      italic: false,
+      lineHeight: 1.66,
+      letterSpacing: 0,
+      textTransform: 'none',
+      clamp: { minRem: 0.975, preferredVw: 1.15, maxRem: 1.0625 },
+    },
+  },
+  {
     id: 'sunday-paper',
     name: 'Digital Press',
     subtitle: 'Merriweather + Open Sans',
     category: 'publishing',
+    structure: 'serif-sans',
     useCase: 'Journalism · Reports · Whitepapers',
+    sampleTitle: 'Annual report on urban transit',
+    sampleBody:
+      'Sturdy screen-first serif titles built for high-contrast news and long reports.',
     heading: {
       family: 'Merriweather',
       weight: 700,
@@ -1028,7 +1690,11 @@ export const CURATED_PRESETS: TypePreset[] = [
     name: 'Classic Reader',
     subtitle: 'Crimson Pro + Work Sans',
     category: 'publishing',
+    structure: 'serif-sans',
     useCase: 'Books · Academic · Case Studies',
+    sampleTitle: 'Notes on craft and durability',
+    sampleBody:
+      'Old-style literary grace paired with clean geometric sans for captions and copy.',
     heading: {
       family: 'Crimson Pro',
       weight: 500,
@@ -1053,7 +1719,11 @@ export const CURATED_PRESETS: TypePreset[] = [
     name: 'Modern Column',
     subtitle: 'Spectral + Karla',
     category: 'publishing',
+    structure: 'serif-sans',
     useCase: 'Blogs · Opinion · Editorial Web',
+    sampleTitle: 'Designing calmer digital spaces',
+    sampleBody:
+      'Crisp screen-optimized serifs matched with light, legible grotesque copy.',
     heading: {
       family: 'Spectral',
       weight: 500,
@@ -1098,4 +1768,8 @@ export function getFontFallbackStack(family: string): string {
     return `'${family}', ui-monospace, SFMono-Regular, Menlo, monospace`;
   }
   return `'${family}', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif`;
+}
+
+export function getGoogleFontPageUrl(family: string): string {
+  return `https://fonts.google.com/specimen/${encodeURIComponent(family).replace(/%20/g, '+')}`;
 }

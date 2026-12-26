@@ -3,7 +3,7 @@ import { ControlSidebar } from './components/ControlSidebar';
 import { ExportModal } from './components/ExportModal';
 import { PreviewStage } from './components/PreviewStage';
 import { TopBar } from './components/TopBar';
-import { CURATED_PRESETS, DEFAULT_COPY } from './data/presets';
+import { CURATED_PRESETS, DEFAULT_COPY, FONT_MAP } from './data/presets';
 import type {
   ClampConfig,
   PreviewLayout,
@@ -14,6 +14,21 @@ import type {
   ViewportMode,
 } from './types/typography';
 import { areSpecimenFontsLoaded, loadSpecimenFonts } from './utils/fontLoader';
+
+const SAVED_STORAGE_KEY = 'typespecimen_saved_pairings_v1';
+
+function readSavedPairings(): string[] {
+  try {
+    const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+}
 
 function clonePresetTypography(presetId: string): TypographyState {
   const preset =
@@ -30,6 +45,13 @@ function clonePresetTypography(presetId: string): TypographyState {
   };
 }
 
+function snapWeight(family: string, desiredWeight: number): number {
+  const weights = FONT_MAP[family]?.weights ?? [400];
+  return weights.reduce((prev, curr) =>
+    Math.abs(curr - desiredWeight) < Math.abs(prev - desiredWeight) ? curr : prev
+  );
+}
+
 export function App() {
   const [theme, setTheme] = useState<ThemeMode>('light');
   const [viewport, setViewport] = useState<ViewportMode>('desktop');
@@ -41,11 +63,12 @@ export function App() {
   const [activePresetId, setActivePresetId] = useState<string>(
     CURATED_PRESETS[0].id
   );
+  const [savedIds, setSavedIds] = useState<string[]>(readSavedPairings);
   const [typography, setTypography] = useState<TypographyState>(() =>
     clonePresetTypography(CURATED_PRESETS[0].id)
   );
   const [copy, setCopy] = useState<SpecimenCopy>(DEFAULT_COPY);
-  const [stageWidthPx, setStageWidthPx] = useState<number>(1120);
+  const [stageWidthPx, setStageWidthPx] = useState<number>(1080);
   const [loadedPairingKey, setLoadedPairingKey] = useState<string>('');
 
   const pairingKey = `${typography.heading.family}|${typography.body.family}`;
@@ -53,12 +76,10 @@ export function App() {
     loadedPairingKey !== pairingKey &&
     !areSpecimenFontsLoaded([typography.heading.family, typography.body.family]);
 
-  // Sync theme attribute on <html> for clean Paper / Obsidian transitions
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  // Dynamically load active Google Fonts pairing on demand with smooth FOUT fade
   useEffect(() => {
     let cancelled = false;
     const families = [typography.heading.family, typography.body.family];
@@ -85,6 +106,50 @@ export function App() {
   const handleSelectPreset = useCallback((presetId: string) => {
     setActivePresetId(presetId);
     setTypography(clonePresetTypography(presetId));
+  }, []);
+
+  const handleApplyFromGallery = useCallback(
+    (presetId: string, openHero = false) => {
+      setActivePresetId(presetId);
+      setTypography(clonePresetTypography(presetId));
+      if (openHero) {
+        setActiveLayout('hero');
+      }
+    },
+    []
+  );
+
+  const handleToggleSave = useCallback((presetId: string) => {
+    setSavedIds((prev) => {
+      const next = prev.includes(presetId)
+        ? prev.filter((id) => id !== presetId)
+        : [...prev, presetId];
+      try {
+        window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors in restricted environments
+      }
+      return next;
+    });
+  }, []);
+
+  const handleSwapFonts = useCallback(() => {
+    setTypography((prev) => {
+      const nextHeadingFamily = prev.body.family;
+      const nextBodyFamily = prev.heading.family;
+      return {
+        heading: {
+          ...prev.heading,
+          family: nextHeadingFamily,
+          weight: snapWeight(nextHeadingFamily, prev.heading.weight),
+        },
+        body: {
+          ...prev.body,
+          family: nextBodyFamily,
+          weight: snapWeight(nextBodyFamily, prev.body.weight),
+        },
+      };
+    });
   }, []);
 
   const handleResetPreset = useCallback(() => {
@@ -144,8 +209,11 @@ export function App() {
           mobileOpen={mobileDrawerOpen}
           onCloseMobile={() => setMobileDrawerOpen(false)}
           activePresetId={activePresetId}
+          savedIds={savedIds}
+          onToggleSave={handleToggleSave}
           onSelectPreset={handleSelectPreset}
           typography={typography}
+          onSwapFonts={handleSwapFonts}
           onUpdateRole={handleUpdateRole}
           onUpdateClamp={handleUpdateClamp}
           copy={copy}
@@ -159,6 +227,10 @@ export function App() {
           copy={copy}
           activeLayout={activeLayout}
           onChangeLayout={setActiveLayout}
+          activePresetId={activePresetId}
+          savedIds={savedIds}
+          onToggleSave={handleToggleSave}
+          onApplyFromGallery={handleApplyFromGallery}
           viewport={viewport}
           stageWidthPx={stageWidthPx}
           onStageWidthChange={setStageWidthPx}
