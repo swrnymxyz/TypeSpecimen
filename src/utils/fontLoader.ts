@@ -19,8 +19,11 @@ function buildFamilyParam(family: string): string {
   }
 
   if (meta.hasItalic) {
+    const italicWeights = meta.italicWeights
+      ? [...meta.italicWeights].sort((a, b) => a - b)
+      : weights;
     const upright = weights.map((w) => `0,${w}`);
-    const italic = weights.map((w) => `1,${w}`);
+    const italic = italicWeights.map((w) => `1,${w}`);
     return `family=${encoded}:ital,wght@${[...upright, ...italic].join(';')}`;
   }
 
@@ -78,7 +81,8 @@ export async function loadSpecimenFonts(
         document.fonts.load(`${baseWeight} 1em "${family}"`),
       ];
       if (meta?.hasItalic) {
-        tasks.push(document.fonts.load(`italic ${baseWeight} 1em "${family}"`));
+        const italicWeight = meta.italicWeights?.[0] ?? baseWeight;
+        tasks.push(document.fonts.load(`italic ${italicWeight} 1em "${family}"`));
       }
       return tasks;
     });

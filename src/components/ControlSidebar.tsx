@@ -1,10 +1,25 @@
-import { ChevronDown, ChevronUp, Italic, RotateCcw, X } from 'lucide-react';
-import { useState } from 'react';
-import { CURATED_PRESETS, DEFAULT_COPY, FONT_CATALOG, FONT_MAP } from '../data/presets';
+import {
+  ChevronDown,
+  ChevronUp,
+  Italic,
+  RotateCcw,
+  Search,
+  X,
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  CURATED_PRESETS,
+  DEFAULT_COPY,
+  FONT_CATALOG,
+  FONT_MAP,
+  PAIRING_CATEGORIES,
+} from '../data/presets';
 import type {
   ClampConfig,
+  PairingCategoryId,
   SpecimenCopy,
   TextTransform,
+  TypePreset,
   TypeRoleSettings,
   TypographyState,
 } from '../types/typography';
@@ -45,9 +60,46 @@ export function ControlSidebar({
   onResetPreset,
   stageWidthPx,
 }: ControlSidebarProps) {
+  const [selectedCategory, setSelectedCategory] = useState<PairingCategoryId>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [activeRole, setActiveRole] = useState<'heading' | 'body'>('heading');
   const [activeClampRole, setActiveClampRole] = useState<'heading' | 'body'>('heading');
   const [copyEditorOpen, setCopyEditorOpen] = useState(false);
+
+  const filteredPresets = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return CURATED_PRESETS.filter((preset) => {
+      const matchesCat =
+        selectedCategory === 'all' || preset.category === selectedCategory;
+      if (!matchesCat) return false;
+      if (!q) return true;
+
+      const catMeta = PAIRING_CATEGORIES.find((c) => c.id === preset.category);
+      const haystack = [
+        preset.name,
+        preset.subtitle,
+        preset.useCase,
+        preset.heading.family,
+        preset.body.family,
+        catMeta?.label ?? '',
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [selectedCategory, searchQuery]);
+
+  const groupedPresets = useMemo(() => {
+    const groups: { id: string; label: string; items: TypePreset[] }[] = [];
+    for (const cat of PAIRING_CATEGORIES) {
+      if (cat.id === 'all') continue;
+      const items = filteredPresets.filter((p) => p.category === cat.id);
+      if (items.length > 0) {
+        groups.push({ id: cat.id, label: cat.label, items });
+      }
+    }
+    return groups;
+  }, [filteredPresets]);
 
   const roleSettings = typography[activeRole];
   const roleFontMeta = FONT_MAP[roleSettings.family];
@@ -73,6 +125,36 @@ export function ControlSidebar({
       family: newFamily,
       weight: nearestWeight,
     });
+  };
+
+  const renderPresetCard = (preset: TypePreset) => {
+    const isActive = preset.id === activePresetId;
+    return (
+      <button
+        key={preset.id}
+        id={`preset-${preset.id}`}
+        type="button"
+        className={`ts-preset-card${isActive ? ' is-active' : ''}`}
+        onClick={() => onSelectPreset(preset.id)}
+        aria-pressed={isActive}
+      >
+        <div className="ts-preset-info">
+          <span className="ts-preset-name">{preset.name}</span>
+          <span className="ts-preset-tag">{preset.subtitle}</span>
+          <span className="ts-preset-usecase">{preset.useCase}</span>
+        </div>
+        <span
+          className="ts-preset-glyph"
+          style={{
+            fontFamily: `'${preset.heading.family}', sans-serif`,
+            fontWeight: preset.heading.weight,
+          }}
+          aria-hidden="true"
+        >
+          Aa
+        </span>
+      </button>
+    );
   };
 
   return (
@@ -102,44 +184,99 @@ export function ControlSidebar({
         </div>
 
         <div className="ts-sidebar-scroll">
-          {/* Curated Pairings */}
+          {/* Curated Pairings Library with Categories & Search */}
           <section className="ts-sidebar-section" aria-labelledby="label-presets">
             <div className="ts-section-header">
               <span id="label-presets" className="ts-section-label">
                 Pairings
               </span>
-              <span className="ts-section-meta">{CURATED_PRESETS.length} styles</span>
+              <span id="pairings-count" className="ts-section-meta">
+                {filteredPresets.length} of {CURATED_PRESETS.length}
+              </span>
             </div>
 
-            <div className="ts-preset-list">
-              {CURATED_PRESETS.map((preset) => {
-                const isActive = preset.id === activePresetId;
+            {/* Apple-Style Search Bar */}
+            <div className="ts-search-wrap">
+              <Search size={14} strokeWidth={1.8} className="ts-search-icon" aria-hidden="true" />
+              <input
+                id="input-search-pairings"
+                type="text"
+                className="ts-search-input"
+                placeholder="Search style, font, or trend…"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search font pairings"
+              />
+              {searchQuery && (
+                <button
+                  id="btn-clear-search"
+                  type="button"
+                  className="ts-search-clear"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                >
+                  <X size={12} strokeWidth={2} />
+                </button>
+              )}
+            </div>
+
+            {/* Design Trend Category Filter Pills */}
+            <div
+              className="ts-category-pills"
+              role="tablist"
+              aria-label="Pairing categories"
+            >
+              {PAIRING_CATEGORIES.map((cat) => {
+                const active = selectedCategory === cat.id;
                 return (
                   <button
-                    key={preset.id}
-                    id={`preset-${preset.id}`}
+                    key={cat.id}
+                    id={`cat-${cat.id}`}
                     type="button"
-                    className={`ts-preset-card${isActive ? ' is-active' : ''}`}
-                    onClick={() => onSelectPreset(preset.id)}
-                    aria-pressed={isActive}
+                    role="tab"
+                    aria-selected={active}
+                    className={`ts-cat-pill${active ? ' is-active' : ''}`}
+                    onClick={() => setSelectedCategory(cat.id)}
                   >
-                    <div className="ts-preset-info">
-                      <span className="ts-preset-name">{preset.name}</span>
-                      <span className="ts-preset-tag">{preset.subtitle}</span>
-                    </div>
-                    <span
-                      className="ts-preset-glyph"
-                      style={{
-                        fontFamily: `'${preset.heading.family}', sans-serif`,
-                        fontWeight: preset.heading.weight,
-                      }}
-                      aria-hidden="true"
-                    >
-                      Aa
-                    </span>
+                    {cat.shortLabel}
                   </button>
                 );
               })}
+            </div>
+
+            {/* Scrollable Categorized Pairing Browser */}
+            <div className="ts-preset-browser">
+              {filteredPresets.length === 0 ? (
+                <div className="ts-empty-presets">
+                  <p>No pairings match &ldquo;{searchQuery}&rdquo;.</p>
+                  <button
+                    type="button"
+                    className="ts-link-btn"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setSelectedCategory('all');
+                    }}
+                  >
+                    Show all {CURATED_PRESETS.length} pairings
+                  </button>
+                </div>
+              ) : selectedCategory === 'all' ? (
+                groupedPresets.map((group) => (
+                  <div key={group.id} className="ts-preset-group">
+                    <div className="ts-preset-group-header">
+                      <span>{group.label}</span>
+                      <span>{group.items.length}</span>
+                    </div>
+                    <div className="ts-preset-list">
+                      {group.items.map(renderPresetCard)}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="ts-preset-list">
+                  {filteredPresets.map(renderPresetCard)}
+                </div>
+              )}
             </div>
           </section>
 
@@ -182,6 +319,9 @@ export function ControlSidebar({
                 <label htmlFor="select-font-family" className="ts-field-label">
                   Font Family
                 </label>
+                <span className="ts-field-value">
+                  {FONT_CATALOG.length} fonts
+                </span>
               </div>
               <select
                 id="select-font-family"

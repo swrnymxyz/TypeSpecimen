@@ -292,6 +292,134 @@ textarea:focus-visible {
   color: var(--ink-tertiary);
 }
 
+/* Search Input inside Inspector */
+.ts-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.ts-search-icon {
+  position: absolute;
+  left: 10px;
+  color: var(--ink-tertiary);
+  pointer-events: none;
+}
+
+.ts-search-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 28px 0 30px;
+  font-size: 0.78125rem;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background-color: var(--bg-subtle);
+  color: var(--ink-primary);
+  transition: var(--theme-transition);
+}
+
+.ts-search-input::placeholder {
+  color: var(--ink-tertiary);
+}
+
+.ts-search-input:focus {
+  background-color: var(--bg-surface);
+  border-color: var(--border-focus);
+}
+
+.ts-search-clear {
+  position: absolute;
+  right: 7px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--bg-segment);
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--theme-transition);
+}
+
+.ts-search-clear:hover {
+  color: var(--ink-primary);
+}
+
+/* Category Filter Pills */
+.ts-category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.ts-cat-pill {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.71875rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  background-color: var(--bg-subtle);
+  transition: var(--theme-transition);
+}
+
+.ts-cat-pill:hover {
+  background-color: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+.ts-cat-pill.is-active {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+/* Scrollable Categorized Pairings Browser */
+.ts-preset-browser {
+  max-height: 328px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+  margin-right: -4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.ts-preset-group {
+  margin-bottom: 14px;
+}
+
+.ts-preset-group:last-child {
+  margin-bottom: 0;
+}
+
+.ts-preset-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 6px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink-tertiary);
+}
+
+.ts-empty-presets {
+  padding: 18px 8px;
+  text-align: center;
+  font-size: 0.78125rem;
+  color: var(--ink-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ts-empty-presets p {
+  margin: 0;
+}
+
 /* Preset List (macOS Sidebar Selection Style) */
 .ts-preset-list {
   display: flex;
@@ -302,7 +430,7 @@ textarea:focus-visible {
 .ts-preset-card {
   width: 100%;
   text-align: left;
-  padding: 9px 11px;
+  padding: 8px 10px;
   border-radius: 10px;
   background-color: transparent;
   display: flex;
@@ -347,6 +475,15 @@ textarea:focus-visible {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.ts-preset-usecase {
+  font-size: 0.65625rem;
+  color: var(--ink-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
 }
 
 .ts-preset-glyph {

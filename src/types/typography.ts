@@ -8,11 +8,28 @@ export type TextTransform = 'none' | 'uppercase' | 'capitalize';
 
 export type FontCategory = 'serif' | 'sans-serif' | 'monospace';
 
+export type PairingCategoryId =
+  | 'all'
+  | 'ui-product'
+  | 'editorial'
+  | 'swiss'
+  | 'tech'
+  | 'poster'
+  | 'brand'
+  | 'publishing';
+
+export interface PairingCategoryMeta {
+  id: PairingCategoryId;
+  label: string;
+  shortLabel: string;
+}
+
 export interface FontOption {
   family: string;
   category: FontCategory;
   weights: number[];
   hasItalic: boolean;
+  italicWeights?: number[];
   classification: string;
 }
 
@@ -41,7 +58,8 @@ export interface TypePreset {
   id: string;
   name: string;
   subtitle: string;
-  tag: string;
+  category: Exclude<PairingCategoryId, 'all'>;
+  useCase: string;
   heading: TypeRoleSettings;
   body: TypeRoleSettings;
 }
