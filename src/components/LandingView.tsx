@@ -1,177 +1,73 @@
 import gsap from 'gsap';
-import { ArrowRight, Moon, Sun } from 'lucide-react';
-import { useEffect, useRef } from 'react';
-import { getFontFallbackStack } from '../data/presets';
+import {
+  ArrowRight,
+  Code2,
+  Layers,
+  Moon,
+  SlidersHorizontal,
+  Sun,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { CURATED_PRESETS, getFontFallbackStack } from '../data/presets';
 import type { ThemeMode } from '../types/typography';
+import { formatClampCss } from '../utils/codeExport';
 import { loadSpecimenFonts } from '../utils/fontLoader';
 
 interface LandingViewProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
   onExploreGallery: () => void;
-  onOpenPlayground: () => void;
-  onSelectTilePreset: (presetId: string) => void;
+  onCustomizePreset: (presetId: string) => void;
 }
 
-interface FloatingTile {
+interface FeaturedMood {
   id: string;
-  family: string;
+  label: string;
   presetId: string;
-  glyph: string;
-  weight: number;
-  italic?: boolean;
-  bg: string;
-  fg: string;
-  slotClass: string;
-  rotate: number;
-  floatY: number;
-  duration: number;
+  headline: string;
+  excerpt: string;
 }
 
-const FLOATING_TILES: FloatingTile[] = [
+const FEATURED_MOODS: FeaturedMood[] = [
   {
-    id: 'tile-dm-sans',
-    family: 'DM Sans',
-    presetId: 'calm-saas',
-    glyph: 'Aa',
-    weight: 500,
-    bg: '#161618',
-    fg: '#F5F5F7',
-    slotClass: 'slot-top-left',
-    rotate: -3,
-    floatY: -7,
-    duration: 3.8,
-  },
-  {
-    id: 'tile-jakarta',
-    family: 'Plus Jakarta Sans',
+    id: 'mood-ui',
+    label: 'Product UI',
     presetId: 'product-clean',
-    glyph: 'Aa',
-    weight: 600,
-    bg: '#102A5C',
-    fg: '#A8CCFF',
-    slotClass: 'slot-top-mid-left',
-    rotate: 11,
-    floatY: 8,
-    duration: 4.3,
+    headline: 'Interfaces built on quiet precision.',
+    excerpt:
+      'Tight geometric display tracking paired with calm, high-legibility body text for apps and design systems.',
   },
   {
-    id: 'tile-fraunces',
-    family: 'Fraunces',
-    presetId: 'warm-editorial',
-    glyph: 'Aa',
-    weight: 600,
-    bg: '#FF6B1A',
-    fg: '#141414',
-    slotClass: 'slot-top-center',
-    rotate: 5,
-    floatY: -6,
-    duration: 3.6,
-  },
-  {
-    id: 'tile-syne',
-    family: 'Syne',
-    presetId: 'bold-display',
-    glyph: 'Aa',
-    weight: 700,
-    bg: '#2563EB',
-    fg: '#FFFFFF',
-    slotClass: 'slot-top-mid-right',
-    rotate: -4,
-    floatY: 7,
-    duration: 4.1,
-  },
-  {
-    id: 'tile-instrument',
-    family: 'Instrument Serif',
+    id: 'mood-editorial',
+    label: 'Editorial',
     presetId: 'editorial-contrast',
-    glyph: 'Aa',
-    weight: 400,
-    italic: true,
-    bg: '#F29BB2',
-    fg: '#4A1222',
-    slotClass: 'slot-top-right',
-    rotate: 9,
-    floatY: -8,
-    duration: 4.5,
+    headline: 'Stories set with timeless restraint.',
+    excerpt:
+      'High-contrast condensed serifs balanced by clean geometric copy for portfolios, magazines, and essays.',
   },
   {
-    id: 'tile-space',
-    family: 'Space Grotesk',
+    id: 'mood-swiss',
+    label: 'Swiss Grid',
     presetId: 'swiss-grotesk',
-    glyph: 'Ag',
-    weight: 600,
-    bg: '#008E8F',
-    fg: '#FFFFFF',
-    slotClass: 'slot-mid-left',
-    rotate: -2,
-    floatY: 7,
-    duration: 4.0,
+    headline: 'Proportion guides the eye first.',
+    excerpt:
+      'Architectural grotesque headlines anchored by neutral studio sans for crisp grid-driven layouts.',
   },
   {
-    id: 'tile-playfair',
-    family: 'Playfair Display',
-    presetId: 'modern-magazine',
-    glyph: 'Aa',
-    weight: 500,
-    bg: '#114B2F',
-    fg: '#F2F5F3',
-    slotClass: 'slot-mid-right',
-    rotate: 2,
-    floatY: -7,
-    duration: 3.9,
-  },
-  {
-    id: 'tile-gloock',
-    family: 'Gloock',
-    presetId: 'gloock-inter',
-    glyph: 'Aa',
-    weight: 400,
-    bg: '#EAD8BE',
-    fg: '#1E1914',
-    slotClass: 'slot-bottom-left',
-    rotate: -8,
-    floatY: -6,
-    duration: 4.4,
-  },
-  {
-    id: 'tile-anton',
-    family: 'Anton',
-    presetId: 'poster-impact',
-    glyph: 'AA',
-    weight: 400,
-    bg: '#D91E2A',
-    fg: '#FFFFFF',
-    slotClass: 'slot-bottom-mid-left',
-    rotate: 4,
-    floatY: 6,
-    duration: 3.7,
-  },
-  {
-    id: 'tile-jetbrains',
-    family: 'JetBrains Mono',
+    id: 'mood-tech',
+    label: 'Developer',
     presetId: 'developer-studio',
-    glyph: 'Aa',
-    weight: 500,
-    bg: '#1E3A8A',
-    fg: '#FDE047',
-    slotClass: 'slot-bottom-mid-right',
-    rotate: -6,
-    floatY: -7,
-    duration: 4.2,
+    headline: 'Built for speed, clarity, and craft.',
+    excerpt:
+      'Expressive contemporary display geometry paired with technical monospace for documentation and tools.',
   },
   {
-    id: 'tile-unbounded',
-    family: 'Unbounded',
-    presetId: 'unbounded-albert',
-    glyph: 'AA',
-    weight: 600,
-    bg: '#C81E78',
-    fg: '#FFFFFF',
-    slotClass: 'slot-bottom-right',
-    rotate: 3,
-    floatY: 7,
-    duration: 4.1,
+    id: 'mood-poster',
+    label: 'Poster',
+    presetId: 'poster-impact',
+    headline: 'UNMISTAKABLE GRAPHIC PRESENCE.',
+    excerpt:
+      'Condensed all-caps impact tuned for bold campaigns, event posters, and expressive brand visuals.',
   },
 ];
 
@@ -179,66 +75,75 @@ export function LandingView({
   theme,
   onToggleTheme,
   onExploreGallery,
-  onOpenPlayground,
-  onSelectTilePreset,
+  onCustomizePreset,
 }: LandingViewProps) {
+  const [selectedMoodIdx, setSelectedMoodIdx] = useState(0);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const specimenRef = useRef<HTMLDivElement | null>(null);
 
-  // Load the specimen fonts displayed on the floating landing tiles
+  const activeMood = FEATURED_MOODS[selectedMoodIdx];
+  const activePreset =
+    CURATED_PRESETS.find((p) => p.id === activeMood.presetId) ??
+    CURATED_PRESETS[0];
+
+  // Preload fonts for the 5 interactive landing moods
   useEffect(() => {
-    loadSpecimenFonts(FLOATING_TILES.map((t) => t.family));
+    const families = FEATURED_MOODS.flatMap((m) => {
+      const p = CURATED_PRESETS.find((item) => item.id === m.presetId);
+      return p ? [p.heading.family, p.body.family] : [];
+    });
+    loadSpecimenFonts(families);
   }, []);
 
-  // GSAP entrance & gentle floating drift inside gsap.context()
+  // Crisp initial entrance animation inside gsap.context()
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        '.ts-landing-hero-anim',
-        { opacity: 0, y: 18 },
+        '.ts-lp-reveal',
+        { opacity: 0, y: 16 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.65,
+          duration: 0.62,
           stagger: 0.08,
           ease: 'power3.out',
           clearProps: 'transform',
         }
       );
-
-      gsap.fromTo(
-        '.ts-float-tile',
-        { opacity: 0, scale: 0.88 },
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 0.65,
-          stagger: 0.04,
-          ease: 'back.out(1.25)',
-        }
-      );
-
-      FLOATING_TILES.forEach((tile, idx) => {
-        gsap.to(`#${tile.id}`, {
-          y: tile.floatY,
-          duration: tile.duration,
-          delay: idx * 0.12,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        });
-      });
     }, rootRef);
 
     return () => ctx.revert();
   }, []);
 
+  // Smooth optical transition whenever user switches mood on the live specimen card
+  useEffect(() => {
+    const node = specimenRef.current;
+    if (!node) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        node,
+        { opacity: 0, y: 6 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.28,
+          ease: 'power2.out',
+          clearProps: 'transform',
+        }
+      );
+    }, specimenRef);
+
+    return () => ctx.revert();
+  }, [selectedMoodIdx]);
+
   return (
-    <div ref={rootRef} id="landing-view" className="ts-landing">
-      {/* Minimal Floating Top Navigation */}
-      <header className="ts-landing-nav" role="banner">
+    <div ref={rootRef} id="landing-view" className="ts-lp">
+      {/* Minimal Apple Top Navigation */}
+      <header className="ts-lp-nav" role="banner">
         <div className="ts-brand">
           <span className="ts-brand-badge" aria-hidden="true">
             Aa
@@ -246,7 +151,7 @@ export function LandingView({
           <span className="ts-brand-wordmark">TypeSpecimen</span>
         </div>
 
-        <div className="ts-landing-nav-actions">
+        <div className="ts-lp-nav-actions">
           <button
             id="btn-landing-theme"
             type="button"
@@ -267,7 +172,7 @@ export function LandingView({
           <button
             id="btn-landing-nav-enter"
             type="button"
-            className="ts-landing-nav-cta"
+            className="ts-lp-nav-btn"
             onClick={onExploreGallery}
           >
             Open Studio
@@ -275,107 +180,180 @@ export function LandingView({
         </div>
       </header>
 
-      {/* Full-Viewport Orbiting Specimen Hero */}
-      <main className="ts-landing-stage">
-        <div className="ts-float-field" aria-label="Interactive font specimen tiles">
-          {FLOATING_TILES.map((tile) => (
-            <button
-              key={tile.id}
-              id={tile.id}
-              type="button"
-              className={`ts-float-tile ${tile.slotClass}`}
-              style={{
-                backgroundColor: tile.bg,
-                color: tile.fg,
-                ['--tile-rotate' as string]: `${tile.rotate}deg`,
-              }}
-              onClick={() => onSelectTilePreset(tile.presetId)}
-              title={`Preview ${tile.family} pairing in Studio`}
-              aria-label={`Preview ${tile.family} pairing in Studio`}
-            >
-              <span
-                className="ts-float-tile-glyph"
-                style={{
-                  fontFamily: getFontFallbackStack(tile.family),
-                  fontWeight: tile.weight,
-                  fontStyle: tile.italic ? 'italic' : 'normal',
-                }}
-              >
-                {tile.glyph}
-              </span>
-              <span className="ts-float-tile-name">{tile.family}</span>
-            </button>
-          ))}
-        </div>
+      <main className="ts-lp-main">
+        {/* Focused Editorial / Apple Hero */}
+        <section className="ts-lp-hero" aria-labelledby="landing-headline">
+          <div className="ts-lp-eyebrow ts-lp-reveal">
+            Interactive Typography Studio
+          </div>
 
-        <div className="ts-landing-center">
-          <h1 className="ts-landing-headline ts-landing-hero-anim">
-            Where designers discover, test, and ship font pairings
+          <h1 id="landing-headline" className="ts-lp-headline ts-lp-reveal">
+            Typography, tested in real life.
           </h1>
 
-          <p className="ts-landing-subhead ts-landing-hero-anim">
-            44 curated pairings across 59 Google Fonts. Preview on real layouts,
-            tune fluid clamp() scales, and export clean CSS or Tailwind — free,
-            no sign-up.
+          <p className="ts-lp-subhead ts-lp-reveal">
+            Compare 44 curated Google Font pairings across real interface
+            layouts, tune responsive CSS clamp() scales, and export clean tokens
+            — built for graphic designers, UI/UX teams, and developers.
           </p>
 
-          <div className="ts-landing-ctas ts-landing-hero-anim">
+          <div className="ts-lp-ctas ts-lp-reveal">
             <button
               id="btn-landing-explore"
               type="button"
-              className="ts-landing-cta-primary"
+              className="ts-lp-cta-primary"
               onClick={onExploreGallery}
             >
               <span>Explore 44 Pairings</span>
             </button>
 
             <button
-              id="btn-landing-playground"
+              id="btn-landing-customize"
               type="button"
-              className="ts-landing-cta-secondary"
-              onClick={onOpenPlayground}
+              className="ts-lp-cta-secondary"
+              onClick={() => onCustomizePreset(activePreset.id)}
             >
-              <span>Live Playground</span>
+              <span>Customize in Studio</span>
               <ArrowRight size={15} strokeWidth={1.85} />
             </button>
           </div>
+        </section>
 
-          <div className="ts-landing-hint ts-landing-hero-anim">
-            Click any floating tile to jump straight into its pairing
-          </div>
-        </div>
-
-        {/* Compact Mobile Specimen Tile Strip (shown below hero on narrow screens) */}
-        <div className="ts-landing-mobile-tiles" aria-label="Featured specimen tiles">
-          {FLOATING_TILES.slice(0, 6).map((tile) => (
-            <button
-              key={`${tile.id}-mobile`}
-              type="button"
-              className="ts-mobile-tile"
-              style={{
-                backgroundColor: tile.bg,
-                color: tile.fg,
-              }}
-              onClick={() => onSelectTilePreset(tile.presetId)}
-              aria-label={`Preview ${tile.family} pairing`}
+        {/* Original Signature Piece: Live Interactive Specimen Card */}
+        <section
+          className="ts-lp-specimen-shell ts-lp-reveal"
+          aria-label="Live interactive typography preview"
+        >
+          <div className="ts-lp-specimen-bar">
+            <div
+              className="ts-lp-mood-tabs"
+              role="tablist"
+              aria-label="Try a typography style"
             >
-              <span
-                className="ts-mobile-tile-glyph"
+              {FEATURED_MOODS.map((mood, idx) => {
+                const isActive = idx === selectedMoodIdx;
+                return (
+                  <button
+                    key={mood.id}
+                    id={mood.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`ts-lp-mood-tab${isActive ? ' is-active' : ''}`}
+                    onClick={() => setSelectedMoodIdx(idx)}
+                  >
+                    {mood.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <span className="ts-lp-specimen-pair">
+              {activePreset.heading.family} + {activePreset.body.family}
+            </span>
+          </div>
+
+          <div ref={specimenRef} className="ts-lp-specimen-body">
+            <div className="ts-lp-specimen-left">
+              <div
+                id="landing-specimen-headline"
+                className="ts-lp-specimen-headline"
                 style={{
-                  fontFamily: getFontFallbackStack(tile.family),
-                  fontWeight: tile.weight,
-                  fontStyle: tile.italic ? 'italic' : 'normal',
+                  fontFamily: getFontFallbackStack(activePreset.heading.family),
+                  fontWeight: activePreset.heading.weight,
+                  fontStyle: activePreset.heading.italic ? 'italic' : 'normal',
+                  lineHeight: Math.max(1.04, activePreset.heading.lineHeight),
+                  letterSpacing: `${activePreset.heading.letterSpacing}em`,
+                  textTransform: activePreset.heading.textTransform,
                 }}
               >
-                {tile.glyph}
-              </span>
-              <span className="ts-mobile-tile-name">{tile.family}</span>
-            </button>
-          ))}
-        </div>
+                {activeMood.headline}
+              </div>
+
+              <p
+                className="ts-lp-specimen-excerpt"
+                style={{
+                  fontFamily: getFontFallbackStack(activePreset.body.family),
+                  fontWeight: activePreset.body.weight,
+                  lineHeight: activePreset.body.lineHeight,
+                  letterSpacing: `${activePreset.body.letterSpacing}em`,
+                }}
+              >
+                {activeMood.excerpt}
+              </p>
+            </div>
+
+            <div className="ts-lp-specimen-metrics">
+              <div className="ts-lp-metric">
+                <span className="ts-lp-metric-label">Heading</span>
+                <span className="ts-lp-metric-value">
+                  {activePreset.heading.family} · {activePreset.heading.weight}
+                </span>
+              </div>
+              <div className="ts-lp-metric">
+                <span className="ts-lp-metric-label">Body</span>
+                <span className="ts-lp-metric-value">
+                  {activePreset.body.family} · {activePreset.body.weight}
+                </span>
+              </div>
+              <div className="ts-lp-metric">
+                <span className="ts-lp-metric-label">Fluid Scale</span>
+                <span className="ts-lp-metric-mono">
+                  {formatClampCss(activePreset.heading.clamp, 'vw')}
+                </span>
+              </div>
+              <button
+                id="btn-landing-open-active"
+                type="button"
+                className="ts-lp-specimen-open"
+                onClick={() => onCustomizePreset(activePreset.id)}
+              >
+                <span>Open this pairing</span>
+                <ArrowRight size={13} strokeWidth={1.9} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Calm 3-Pillar Feature Strip */}
+        <section className="ts-lp-pillars ts-lp-reveal" aria-label="Core capabilities">
+          <div className="ts-lp-pillar">
+            <div className="ts-lp-pillar-icon" aria-hidden="true">
+              <Layers size={16} strokeWidth={1.7} />
+            </div>
+            <h2 className="ts-lp-pillar-title">44 Curated Pairings</h2>
+            <p className="ts-lp-pillar-text">
+              Organized by real design styles — UI &amp; Product, Editorial,
+              Swiss, Tech, Poster, Brand, and Publishing — with bookmarking and
+              instant search.
+            </p>
+          </div>
+
+          <div className="ts-lp-pillar">
+            <div className="ts-lp-pillar-icon" aria-hidden="true">
+              <SlidersHorizontal size={16} strokeWidth={1.7} />
+            </div>
+            <h2 className="ts-lp-pillar-title">Live Fluid Scales</h2>
+            <p className="ts-lp-pillar-text">
+              Tune weights, tracking, line height, and CSS clamp() formulas
+              while simulating Desktop, Tablet, and Mobile layouts in real time.
+            </p>
+          </div>
+
+          <div className="ts-lp-pillar">
+            <div className="ts-lp-pillar-icon" aria-hidden="true">
+              <Code2 size={16} strokeWidth={1.7} />
+            </div>
+            <h2 className="ts-lp-pillar-title">Ready to Ship</h2>
+            <p className="ts-lp-pillar-text">
+              Download free Google Fonts straight to Figma or Illustrator, or
+              export clean CSS Variables and Tailwind config in one click.
+            </p>
+          </div>
+        </section>
       </main>
 
-      <footer className="ts-landing-footer" role="contentinfo">
+      <footer className="ts-lp-footer" role="contentinfo">
         <span>TypeSpecimen</span>
         <span className="ts-footer-sep" aria-hidden="true">
           ·

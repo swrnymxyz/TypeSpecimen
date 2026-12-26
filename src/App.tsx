@@ -94,7 +94,7 @@ async function copyTextToClipboard(text: string): Promise<void> {
 
 export function App() {
   const [view, setView] = useState<'landing' | 'studio'>('landing');
-  const [theme, setTheme] = useState<ThemeMode>('dark');
+  const [theme, setTheme] = useState<ThemeMode>('light');
   const [viewport, setViewport] = useState<ViewportMode>('desktop');
   const [activeLayout, setActiveLayout] = useState<PreviewLayout>('gallery');
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
@@ -424,12 +424,6 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  const handleEnterPlayground = useCallback(() => {
-    setActiveLayout('hero');
-    setView('studio');
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
-
   const handleSelectLandingTile = useCallback((presetId: string) => {
     setActivePresetId(presetId);
     setTypography(clonePresetTypography(presetId));
@@ -524,8 +518,7 @@ export function App() {
           setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
         }
         onExploreGallery={handleEnterGallery}
-        onOpenPlayground={handleEnterPlayground}
-        onSelectTilePreset={handleSelectLandingTile}
+        onCustomizePreset={handleSelectLandingTile}
       />
     );
   }
