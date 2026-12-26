@@ -17,6 +17,7 @@ import { PairingGallery } from './previews/PairingGallery';
 import { UiCardPreview } from './previews/UiCardPreview';
 import { ScrollRevealDemo } from './ScrollRevealDemo';
 import { SpecimenWaterfall } from './SpecimenWaterfall';
+import { WelcomeBanner } from './WelcomeBanner';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -34,6 +35,9 @@ interface PreviewStageProps {
   onStageWidthChange: (width: number) => void;
   isFontLoading: boolean;
   onOpenExport: () => void;
+  welcomeDismissed: boolean;
+  onDismissWelcome: () => void;
+  onOpenGuide: () => void;
 }
 
 const LAYOUT_TABS: { id: PreviewLayout; label: string }[] = [
@@ -57,6 +61,9 @@ export function PreviewStage({
   onStageWidthChange,
   isFontLoading,
   onOpenExport,
+  welcomeDismissed,
+  onDismissWelcome,
+  onOpenGuide,
 }: PreviewStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const layoutContentRef = useRef<HTMLDivElement | null>(null);
@@ -164,6 +171,14 @@ export function PreviewStage({
   return (
     <main className="ts-main">
       <div className={`ts-stage-shell ${viewportClass}`}>
+        {!welcomeDismissed && (
+          <WelcomeBanner
+            onDismiss={onDismissWelcome}
+            onOpenGallery={() => onChangeLayout('gallery')}
+            onOpenGuide={onOpenGuide}
+          />
+        )}
+
         <div className="ts-stage-bar">
           <div
             className="ts-layout-tabs"

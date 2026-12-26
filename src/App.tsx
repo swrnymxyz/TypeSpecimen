@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ControlSidebar } from './components/ControlSidebar';
 import { ExportModal } from './components/ExportModal';
+import { GuideModal } from './components/GuideModal';
 import { PreviewStage } from './components/PreviewStage';
 import { TopBar } from './components/TopBar';
 import { CURATED_PRESETS, DEFAULT_COPY, FONT_MAP } from './data/presets';
@@ -16,6 +17,15 @@ import type {
 import { areSpecimenFontsLoaded, loadSpecimenFonts } from './utils/fontLoader';
 
 const SAVED_STORAGE_KEY = 'typespecimen_saved_pairings_v1';
+const WELCOME_STORAGE_KEY = 'typespecimen_welcome_dismissed_v1';
+
+function readWelcomeDismissed(): boolean {
+  try {
+    return window.localStorage.getItem(WELCOME_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
 
 function readSavedPairings(): string[] {
   try {
@@ -59,6 +69,9 @@ export function App() {
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
   const [exportOpen, setExportOpen] = useState<boolean>(false);
+  const [guideOpen, setGuideOpen] = useState<boolean>(false);
+  const [welcomeDismissed, setWelcomeDismissed] =
+    useState<boolean>(readWelcomeDismissed);
 
   const [activePresetId, setActivePresetId] = useState<string>(
     CURATED_PRESETS[0].id
@@ -100,6 +113,24 @@ export function App() {
       setMobileDrawerOpen((prev) => !prev);
     } else {
       setSidebarOpen((prev) => !prev);
+    }
+  }, []);
+
+  const handleDismissWelcome = useCallback(() => {
+    setWelcomeDismissed(true);
+    try {
+      window.localStorage.setItem(WELCOME_STORAGE_KEY, 'true');
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const handleShowWelcomeAgain = useCallback(() => {
+    setWelcomeDismissed(false);
+    try {
+      window.localStorage.removeItem(WELCOME_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
     }
   }, []);
 
@@ -201,6 +232,7 @@ export function App() {
         sidebarOpen={sidebarOpen}
         onToggleSidebar={handleToggleSidebar}
         onOpenExport={() => setExportOpen(true)}
+        onOpenGuide={() => setGuideOpen(true)}
       />
 
       <div className="ts-workspace">
@@ -236,6 +268,9 @@ export function App() {
           onStageWidthChange={setStageWidthPx}
           isFontLoading={isFontLoading}
           onOpenExport={() => setExportOpen(true)}
+          welcomeDismissed={welcomeDismissed}
+          onDismissWelcome={handleDismissWelcome}
+          onOpenGuide={() => setGuideOpen(true)}
         />
       </div>
 
@@ -244,6 +279,14 @@ export function App() {
         onClose={() => setExportOpen(false)}
         typography={typography}
         theme={theme}
+      />
+
+      <GuideModal
+        open={guideOpen}
+        onClose={() => setGuideOpen(false)}
+        welcomeDismissed={welcomeDismissed}
+        onShowWelcomeAgain={handleShowWelcomeAgain}
+        onOpenGallery={() => setActiveLayout('gallery')}
       />
     </div>
   );

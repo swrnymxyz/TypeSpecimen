@@ -1,4 +1,5 @@
 import {
+  CircleHelp,
   Code2,
   Monitor,
   Moon,
@@ -18,6 +19,7 @@ interface TopBarProps {
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
   onOpenExport: () => void;
+  onOpenGuide: () => void;
 }
 
 const VIEWPORTS: { id: ViewportMode; label: string; icon: typeof Monitor }[] = [
@@ -34,6 +36,7 @@ export function TopBar({
   sidebarOpen,
   onToggleSidebar,
   onOpenExport,
+  onOpenGuide,
 }: TopBarProps) {
   return (
     <header className="ts-topbar" role="banner">
@@ -88,6 +91,17 @@ export function TopBar({
       </div>
 
       <div className="ts-topbar-right">
+        <button
+          id="btn-open-guide"
+          type="button"
+          className="ts-icon-btn"
+          onClick={onOpenGuide}
+          aria-label="How TypeSpecimen works"
+          title="How TypeSpecimen works"
+        >
+          <CircleHelp size={17} strokeWidth={1.7} />
+        </button>
+
         <button
           id="btn-toggle-theme"
           type="button"

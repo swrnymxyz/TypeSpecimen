@@ -2047,6 +2047,298 @@ textarea:focus-visible {
   gap: 10px;
 }
 
+/* ---------- Welcome Quick-Start Banner & Guide Modal ---------- */
+
+.ts-welcome {
+  margin-bottom: 24px;
+  padding: 24px 26px 22px;
+  border-radius: var(--radius-xl);
+  background-color: var(--bg-surface);
+  box-shadow: var(--surface-shadow);
+  transition: var(--theme-transition);
+}
+
+.ts-welcome-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.ts-welcome-kicker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+
+.ts-welcome-title {
+  margin: 0 0 6px;
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--ink-primary);
+}
+
+.ts-welcome-desc {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  max-width: 70ch;
+}
+
+.ts-welcome-desc strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.ts-welcome-desc code,
+.ts-welcome-step-text code,
+.ts-guide-role-card code,
+.ts-guide-tips code {
+  font-family: var(--ui-font-mono);
+  font-size: 0.85em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background-color: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.ts-welcome-close {
+  flex-shrink: 0;
+}
+
+.ts-welcome-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+  margin-bottom: 16px;
+}
+
+@media (max-width: 780px) {
+  .ts-welcome-steps {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+.ts-welcome-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.ts-welcome-step-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ts-welcome-step-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+  margin-bottom: 3px;
+}
+
+.ts-welcome-step-text {
+  margin: 0;
+  font-size: 0.78125rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.ts-welcome-step-text strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.ts-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ts-welcome-primary {
+  height: 32px;
+  padding: 0 15px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  transition: background-color 150ms ease;
+}
+
+.ts-welcome-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+.ts-welcome-secondary {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-subtle);
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  transition: var(--theme-transition);
+}
+
+.ts-welcome-secondary:hover {
+  background-color: var(--bg-hover);
+}
+
+.ts-welcome-dismiss-text {
+  font-size: 0.78125rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  margin-left: auto;
+  padding: 4px 6px;
+}
+
+.ts-welcome-dismiss-text:hover {
+  color: var(--ink-primary);
+}
+
+/* Guide Modal Sheet */
+.ts-guide-modal {
+  max-width: 680px;
+}
+
+.ts-guide-body {
+  padding: 20px 24px 22px;
+  overflow-y: auto;
+}
+
+.ts-guide-intro {
+  margin: 0 0 20px;
+  font-size: 0.90625rem;
+  line-height: 1.58;
+  color: var(--ink-secondary);
+}
+
+.ts-guide-intro strong {
+  color: var(--ink-primary);
+}
+
+.ts-guide-section-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-tertiary);
+  margin-bottom: 10px;
+}
+
+.ts-guide-roles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+@media (max-width: 680px) {
+  .ts-guide-roles {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ts-guide-role-card {
+  padding: 15px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-canvas);
+}
+
+.ts-guide-role-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-bottom: 6px;
+}
+
+.ts-guide-role-head svg {
+  color: var(--accent);
+}
+
+.ts-guide-role-card p {
+  margin: 0;
+  font-size: 0.78125rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.ts-guide-tips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ts-guide-tips li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 0.8125rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.ts-guide-tips li svg {
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.ts-guide-tips strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.ts-guide-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+}
+
+.ts-guide-footer-note {
+  font-size: 0.78125rem;
+  color: var(--ink-secondary);
+}
+
+.ts-guide-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* ---------- Minimal Footer ---------- */
 
 .ts-footer {
