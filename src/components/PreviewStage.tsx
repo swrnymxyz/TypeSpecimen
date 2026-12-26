@@ -227,6 +227,24 @@ export function PreviewStage({
             activeLayout={activeLayout}
           />
         </div>
+
+        <footer className="ts-footer" role="contentinfo">
+          <span>TypeSpecimen</span>
+          <span className="ts-footer-sep" aria-hidden="true">
+            ·
+          </span>
+          <span>
+            Crafted by{' '}
+            <a
+              href="https://github.com/swrnymxyz"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ts-footer-author"
+            >
+              swrnymx7
+            </a>
+          </span>
+        </footer>
       </div>
     </main>
   );

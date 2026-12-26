@@ -59,6 +59,15 @@ export function TopBar({
             Aa
           </span>
           <span className="ts-brand-wordmark">TypeSpecimen</span>
+          <a
+            id="brand-author-credit"
+            href="https://github.com/swrnymxyz"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ts-brand-author"
+          >
+            by swrnymx7
+          </a>
         </div>
       </div>
 

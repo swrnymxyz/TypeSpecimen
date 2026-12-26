@@ -143,6 +143,23 @@ textarea:focus-visible {
   color: var(--ink-primary);
 }
 
+.ts-brand-author {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-subtle);
+  transition: var(--theme-transition);
+  white-space: nowrap;
+}
+
+.ts-brand-author:hover {
+  color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
 /* Apple Segmented Control */
 .ts-segmented {
   display: inline-flex;
@@ -1558,6 +1575,35 @@ textarea:focus-visible {
   color: var(--ink-primary);
   white-space: pre;
   tab-size: 2;
+}
+
+/* ---------- Minimal Footer ---------- */
+
+.ts-footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--ink-secondary);
+}
+
+.ts-footer-sep {
+  color: var(--ink-tertiary);
+}
+
+.ts-footer-author {
+  color: var(--ink-primary);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.ts-footer-author:hover {
+  color: var(--accent);
 }
 
 /* ---------- Responsive Mobile & Tablet Drawer ---------- */
