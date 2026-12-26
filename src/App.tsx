@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ControlSidebar } from './components/ControlSidebar';
 import { ExportModal } from './components/ExportModal';
 import { GuideModal } from './components/GuideModal';
+import { LandingView } from './components/LandingView';
 import { PreviewStage } from './components/PreviewStage';
 import { TopBar } from './components/TopBar';
 import {
@@ -92,7 +93,8 @@ async function copyTextToClipboard(text: string): Promise<void> {
 }
 
 export function App() {
-  const [theme, setTheme] = useState<ThemeMode>('light');
+  const [view, setView] = useState<'landing' | 'studio'>('landing');
+  const [theme, setTheme] = useState<ThemeMode>('dark');
   const [viewport, setViewport] = useState<ViewportMode>('desktop');
   const [activeLayout, setActiveLayout] = useState<PreviewLayout>('gallery');
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
@@ -416,8 +418,30 @@ export function App() {
     setCopy((prev) => ({ ...prev, ...patch }));
   }, []);
 
-  // Global keyboard shortcuts: '/' search, '↑'/'↓' cycle pairings, 'Esc' close
+  const handleEnterGallery = useCallback(() => {
+    setActiveLayout('gallery');
+    setView('studio');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleEnterPlayground = useCallback(() => {
+    setActiveLayout('hero');
+    setView('studio');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleSelectLandingTile = useCallback((presetId: string) => {
+    setActivePresetId(presetId);
+    setTypography(clonePresetTypography(presetId));
+    setActiveLayout('hero');
+    setView('studio');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  // Global keyboard shortcuts (active in Studio): '/' search, '↑'/'↓' cycle pairings, 'Esc' close
   useEffect(() => {
+    if (view !== 'studio') return;
+
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const isEditing =
@@ -483,6 +507,7 @@ export function App() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
+    view,
     exportOpen,
     guideOpen,
     mobileDrawerOpen,
@@ -490,6 +515,20 @@ export function App() {
     activePresetId,
     handleCyclePreset,
   ]);
+
+  if (view === 'landing') {
+    return (
+      <LandingView
+        theme={theme}
+        onToggleTheme={() =>
+          setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
+        }
+        onExploreGallery={handleEnterGallery}
+        onOpenPlayground={handleEnterPlayground}
+        onSelectTilePreset={handleSelectLandingTile}
+      />
+    );
+  }
 
   return (
     <div className="ts-app">
@@ -502,6 +541,10 @@ export function App() {
         onToggleSidebar={handleToggleSidebar}
         onOpenExport={() => setExportOpen(true)}
         onOpenGuide={() => setGuideOpen(true)}
+        onGoHome={() => {
+          setView('landing');
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }}
       />
 
       <div className="ts-workspace">

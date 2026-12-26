@@ -2643,3 +2643,373 @@ textarea:focus-visible {
     display: none;
   }
 }
+
+/* ==========================================================================
+   Landing View — Floating Interactive Typography Tiles Hero
+   ========================================================================== */
+
+.ts-brand-btn {
+  padding: 4px 6px;
+  margin-left: -6px;
+  border-radius: var(--radius-sm);
+  transition: background-color 140ms ease;
+}
+
+.ts-brand-btn:hover {
+  background-color: var(--bg-hover);
+}
+
+.ts-landing {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  overflow-x: hidden;
+  transition: var(--theme-transition);
+}
+
+.ts-landing-nav {
+  position: relative;
+  z-index: 20;
+  height: 64px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ts-landing-nav-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ts-landing-nav-cta {
+  height: 34px;
+  padding: 0 15px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-card);
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: var(--theme-transition);
+}
+
+.ts-landing-nav-cta:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.ts-landing-stage {
+  position: relative;
+  flex: 1;
+  min-height: calc(100vh - 118px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 24px 64px;
+  overflow: hidden;
+}
+
+/* Floating Orbiting Specimen Tiles */
+.ts-float-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ts-float-tile {
+  position: absolute;
+  pointer-events: auto;
+  width: clamp(114px, 10.6vw, 152px);
+  height: clamp(114px, 10.6vw, 152px);
+  border-radius: 22px;
+  padding: 14px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  transform: rotate(var(--tile-rotate, 0deg));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+[data-theme='light'] .ts-float-tile {
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+.ts-float-tile:hover,
+.ts-float-tile:focus-visible {
+  transform: rotate(0deg) scale(1.07);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.38), 0 0 0 2px var(--accent);
+  z-index: 6;
+}
+
+.ts-float-tile-glyph {
+  font-size: clamp(2.45rem, 3.6vw, 3.55rem);
+  line-height: 1;
+  margin-top: 8px;
+  letter-spacing: -0.03em;
+}
+
+.ts-float-tile-name {
+  font-family: var(--ui-font-sans);
+  font-size: 0.71875rem;
+  font-weight: 500;
+  opacity: 0.88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Perimeter Tile Slots (calibrated for zero overlap with centered hero) */
+.slot-top-left {
+  left: 2.8%;
+  top: 7%;
+}
+
+.slot-top-mid-left {
+  left: 19%;
+  top: -28px;
+}
+
+.slot-top-center {
+  left: 44.5%;
+  top: -36px;
+}
+
+.slot-top-mid-right {
+  right: 19%;
+  top: -26px;
+}
+
+.slot-top-right {
+  right: 2.8%;
+  top: 6.5%;
+}
+
+.slot-mid-left {
+  left: 1.8%;
+  top: 41%;
+}
+
+.slot-mid-right {
+  right: 1.8%;
+  top: 41%;
+}
+
+.slot-bottom-left {
+  left: 5.5%;
+  bottom: 4%;
+}
+
+.slot-bottom-mid-left {
+  left: 24.5%;
+  bottom: -36px;
+}
+
+.slot-bottom-mid-right {
+  right: 24%;
+  bottom: -34px;
+}
+
+.slot-bottom-right {
+  right: 5.5%;
+  bottom: 4%;
+}
+
+/* Center Hero Copy */
+.ts-landing-center {
+  position: relative;
+  z-index: 10;
+  max-width: 590px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 16px;
+}
+
+.ts-landing-headline {
+  margin: 0 0 18px;
+  font-size: clamp(2.15rem, 4.3vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: var(--ink-primary);
+}
+
+.ts-landing-subhead {
+  margin: 0 0 30px;
+  max-width: 48ch;
+  font-size: clamp(0.95rem, 1.35vw, 1.1rem);
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.ts-landing-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ts-landing-cta-primary {
+  height: 44px;
+  padding: 0 24px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent);
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 6px 22px rgba(0, 102, 204, 0.34);
+  transition: background-color 160ms ease, transform 140ms ease;
+}
+
+.ts-landing-cta-primary:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.ts-landing-cta-primary:active {
+  transform: scale(0.98);
+}
+
+.ts-landing-cta-secondary {
+  height: 44px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-primary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: var(--theme-transition), transform 140ms ease;
+}
+
+.ts-landing-cta-secondary:hover {
+  background-color: var(--bg-hover);
+  transform: translateY(-1px);
+}
+
+.ts-landing-hint {
+  font-size: 0.78125rem;
+  color: var(--ink-tertiary);
+}
+
+/* Mobile Compact Tile Grid (Hidden on Desktop/Tablet) */
+.ts-landing-mobile-tiles {
+  display: none;
+}
+
+.ts-landing-footer {
+  position: relative;
+  z-index: 20;
+  height: 54px;
+  padding: 0 20px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 1080px) {
+  .slot-mid-left,
+  .slot-mid-right {
+    display: none;
+  }
+
+  .ts-float-tile {
+    width: 104px;
+    height: 104px;
+    border-radius: 18px;
+    padding: 10px 8px;
+  }
+
+  .ts-float-tile-glyph {
+    font-size: 2.2rem;
+    margin-top: 4px;
+  }
+}
+
+@media (max-width: 720px) {
+  .ts-landing-nav {
+    padding: 0 16px;
+  }
+
+  .ts-float-field,
+  .ts-landing-hint {
+    display: none;
+  }
+
+  .ts-landing-stage {
+    justify-content: flex-start;
+    padding: 36px 18px 44px;
+  }
+
+  .ts-landing-center {
+    padding: 0;
+    margin-bottom: 32px;
+  }
+
+  .ts-landing-mobile-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: 420px;
+    z-index: 10;
+  }
+
+  .ts-mobile-tile {
+    aspect-ratio: 1;
+    border-radius: 16px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    transition: transform 160ms ease;
+  }
+
+  .ts-mobile-tile:active {
+    transform: scale(0.96);
+  }
+
+  .ts-mobile-tile-glyph {
+    font-size: 2rem;
+    line-height: 1;
+    margin-top: 6px;
+  }
+
+  .ts-mobile-tile-name {
+    font-family: var(--ui-font-sans);
+    font-size: 0.65625rem;
+    font-weight: 500;
+    opacity: 0.9;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

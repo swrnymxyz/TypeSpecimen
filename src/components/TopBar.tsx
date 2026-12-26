@@ -15,6 +15,7 @@ interface TopBarProps {
   onToggleSidebar: () => void;
   onOpenExport: () => void;
   onOpenGuide: () => void;
+  onGoHome: () => void;
 }
 
 export function TopBar({
@@ -24,6 +25,7 @@ export function TopBar({
   onToggleSidebar,
   onOpenExport,
   onOpenGuide,
+  onGoHome,
 }: TopBarProps) {
   return (
     <header className="ts-topbar" role="banner">
@@ -44,12 +46,19 @@ export function TopBar({
           )}
         </button>
 
-        <div className="ts-brand">
+        <button
+          id="btn-brand-home"
+          type="button"
+          className="ts-brand ts-brand-btn"
+          onClick={onGoHome}
+          title="Back to TypeSpecimen home"
+          aria-label="Back to TypeSpecimen home"
+        >
           <span className="ts-brand-badge" aria-hidden="true">
             Aa
           </span>
           <span className="ts-brand-wordmark">TypeSpecimen</span>
-        </div>
+        </button>
       </div>
 
       <div className="ts-topbar-right">
