@@ -30,10 +30,10 @@ interface PreviewStageProps {
   onOpenExport: () => void;
 }
 
-const LAYOUT_TABS: { id: PreviewLayout; num: string; label: string }[] = [
-  { id: 'hero', num: '01', label: 'Hero Section' },
-  { id: 'article', num: '02', label: 'Article Header' },
-  { id: 'cards', num: '03', label: 'UI Card' },
+const LAYOUT_TABS: { id: PreviewLayout; label: string }[] = [
+  { id: 'hero', label: 'Hero' },
+  { id: 'article', label: 'Article' },
+  { id: 'cards', label: 'UI Cards' },
 ];
 
 export function PreviewStage({
@@ -50,7 +50,6 @@ export function PreviewStage({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const layoutContentRef = useRef<HTMLDivElement | null>(null);
 
-  // Measure live stage width for accurate fluid clamp() pixel readouts
   useEffect(() => {
     const node = containerRef.current;
     if (!node) return;
@@ -80,7 +79,6 @@ export function PreviewStage({
     return () => window.removeEventListener('resize', updateWidth);
   }, [onStageWidthChange]);
 
-  // Smooth GSAP layout crossfade/settle transition managed inside gsap.context()
   useEffect(() => {
     const contentEl = layoutContentRef.current;
     if (!contentEl) return;
@@ -88,11 +86,11 @@ export function PreviewStage({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         contentEl,
-        { opacity: 0, y: 10 },
+        { opacity: 0, y: 8 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.34,
+          duration: 0.32,
           ease: 'power3.out',
           clearProps: 'transform',
         }
@@ -111,8 +109,6 @@ export function PreviewStage({
 
   const { heading, body } = typography;
 
-  // Use cqi (container inline size) inside the simulated stage so Desktop/Tablet/Mobile toggles
-  // genuinely scale fluid clamp() sizes proportionally to the simulated stage width!
   const specimenVars = {
     '--spec-heading-font': getFontFallbackStack(heading.family),
     '--spec-heading-weight': String(heading.weight),
@@ -141,6 +137,13 @@ export function PreviewStage({
         ? 'viewport-mobile'
         : '';
 
+  const effectiveViewportLabel =
+    viewport === 'desktop' && stageWidthPx <= 480
+      ? 'Mobile'
+      : viewport === 'desktop' && stageWidthPx <= 820
+        ? 'Tablet'
+        : viewport.charAt(0).toUpperCase() + viewport.slice(1);
+
   const handleJumpToScale = () => {
     document
       .getElementById('specimen-waterfall')
@@ -154,7 +157,7 @@ export function PreviewStage({
           <div
             className="ts-layout-tabs"
             role="tablist"
-            aria-label="Preview layout context"
+            aria-label="Preview layout"
           >
             {LAYOUT_TABS.map((tab) => {
               const isActive = activeLayout === tab.id;
@@ -168,8 +171,7 @@ export function PreviewStage({
                   className={`ts-layout-tab${isActive ? ' is-active' : ''}`}
                   onClick={() => onChangeLayout(tab.id)}
                 >
-                  <span className="ts-layout-tab-num">{tab.num}</span>
-                  <span>{tab.label}</span>
+                  {tab.label}
                 </button>
               );
             })}
@@ -177,16 +179,10 @@ export function PreviewStage({
 
           <div className="ts-stage-meta">
             <span>
-              {heading.family} / {body.family}
+              {heading.family} + {body.family}
             </span>
-            <span className="ts-stage-dot" aria-hidden="true" />
-            <span id="stage-width-readout">
-              {Math.round(stageWidthPx)}px ·{' '}
-              {viewport === 'desktop' && stageWidthPx <= 480
-                ? 'mobile'
-                : viewport === 'desktop' && stageWidthPx <= 820
-                  ? 'tablet'
-                  : viewport}
+            <span id="stage-width-readout" className="ts-stage-pill">
+              {Math.round(stageWidthPx)}px · {effectiveViewportLabel}
             </span>
           </div>
         </div>

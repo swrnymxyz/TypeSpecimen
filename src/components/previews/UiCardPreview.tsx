@@ -5,53 +5,53 @@ interface UiCardPreviewProps {
   typography: TypographyState;
 }
 
-const SPECIMEN_EDITIONS = [
+const PRODUCT_PLANS = [
   {
-    index: '01',
-    badge: 'Foundry License',
-    title: 'Editorial Web Kit',
+    badge: 'Personal',
+    status: 'Free',
+    title: 'Starter Kit',
     excerpt:
-      'Variable WOFF2 cuts tuned for crisp retina rendering, optical sizing, and fluid clamp() hierarchies.',
+      'Essential webfont tokens and responsive clamp() rules for portfolios and side projects.',
     specs: [
-      { key: 'Format', val: 'WOFF2 / Variable' },
-      { key: 'Languages', val: 'Latin Extended' },
-      { key: 'Pageviews', val: 'Up to 250k / mo' },
+      { key: 'Formats', val: 'WOFF2' },
+      { key: 'Exports', val: 'CSS Variables' },
+      { key: 'Projects', val: 'Unlimited' },
     ],
-    price: '$140',
-    unit: 'once',
-    cta: 'Select Kit',
+    price: '$0',
+    unit: '/mo',
+    cta: 'Get Started',
     featured: false,
   },
   {
-    index: '02',
-    badge: 'Studio Complete',
-    title: 'Print & Digital Suite',
+    badge: 'Recommended',
+    status: 'Most Popular',
+    title: 'Pro Studio',
     excerpt:
-      'Full desktop OTF and webfont family engineered for monographs, design systems, and flagship products.',
+      'Complete variable font weights, Tailwind tokens, and optical spacing presets for product teams.',
     specs: [
-      { key: 'Format', val: 'OTF + WOFF2' },
-      { key: 'OpenType', val: 'Ligatures, Tabular' },
-      { key: 'Seats', val: 'Up to 10 designers' },
+      { key: 'Formats', val: 'WOFF2 + Variable' },
+      { key: 'Exports', val: 'CSS + Tailwind' },
+      { key: 'Seats', val: 'Up to 10' },
     ],
-    price: '$320',
-    unit: 'once',
-    cta: 'Acquire Suite',
+    price: '$29',
+    unit: '/mo',
+    cta: 'Start Trial',
     featured: true,
   },
   {
-    index: '03',
-    badge: 'Enterprise',
-    title: 'Global Brand System',
+    badge: 'Organization',
+    status: 'Custom',
+    title: 'Enterprise',
     excerpt:
-      'Unlimited web, native app embedding, and bespoke kerning tables tailored to multi-market editorial teams.',
+      'Multi-brand type scales, native iOS & web tokens, and automated design-system sync.',
     specs: [
-      { key: 'Format', val: 'Full Source + SDK' },
-      { key: 'Embedding', val: 'iOS, Android, Web' },
-      { key: 'Support', val: 'Direct Foundry' },
+      { key: 'Formats', val: 'Full Source' },
+      { key: 'Platforms', val: 'Web, iOS, macOS' },
+      { key: 'Support', val: 'Dedicated' },
     ],
-    price: '$980',
-    unit: 'year',
-    cta: 'Inquire',
+    price: '$99',
+    unit: '/mo',
+    cta: 'Contact',
     featured: false,
   },
 ];
@@ -61,24 +61,23 @@ export function UiCardPreview({ copy, typography }: UiCardPreviewProps) {
     <section className="ts-preview-inner" aria-label="UI card grid specimen">
       <div className="ts-cards-header">
         <div>
-          <div className="spec-eyebrow" style={{ marginBottom: 8 }}>
+          <div className="spec-eyebrow" style={{ marginBottom: 6 }}>
             {copy.kicker}
           </div>
           <h1 className="spec-heading ts-cards-title">
-            Interface Hierarchy · {typography.heading.family} +{' '}
-            {typography.body.family}
+            {typography.heading.family} + {typography.body.family}
           </h1>
         </div>
-        <span className="ts-hero-folio">3-TIER COMPONENT SCALE</span>
+        <span className="ts-cards-sub">Component hierarchy preview</span>
       </div>
 
       <div className="ts-cards-grid">
-        {SPECIMEN_EDITIONS.map((card) => (
-          <article key={card.index} className="ts-ui-card">
+        {PRODUCT_PLANS.map((card) => (
+          <article key={card.title} className="ts-ui-card">
             <div>
               <div className="ts-card-top-row">
                 <span className="ts-card-badge">{card.badge}</span>
-                <span className="ts-card-index">/{card.index}</span>
+                <span className="ts-card-status">{card.status}</span>
               </div>
 
               <h2 className="spec-heading ts-card-heading">{card.title}</h2>
@@ -97,7 +96,7 @@ export function UiCardPreview({ copy, typography }: UiCardPreviewProps) {
             <div className="ts-card-footer">
               <div className="ts-card-price">
                 {card.price}
-                <span>/{card.unit}</span>
+                <span>{card.unit}</span>
               </div>
               <button
                 type="button"

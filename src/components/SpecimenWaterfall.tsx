@@ -23,40 +23,40 @@ export function SpecimenWaterfall({
       cssVar: 'var(--spec-display-size)',
       px: displayPx,
       lh: typography.heading.lineHeight,
-      sample: 'The quick brown fox jumps over the lazy dog',
+      sample: 'Designed for effortless clarity',
     },
     {
-      token: 'H1 / Feature',
+      token: 'Title 1',
       role: 'heading' as const,
       cssVar: 'var(--spec-h1-size)',
       px: h1Px,
       lh: Number((typography.heading.lineHeight + 0.04).toFixed(2)),
-      sample: 'Swiss editorial clarity through optical restraint',
+      sample: 'Balanced proportion at every scale',
     },
     {
-      token: 'H2 / Section',
+      token: 'Title 2',
       role: 'heading' as const,
       cssVar: 'var(--spec-h2-size)',
       px: h2Px,
       lh: Number((typography.heading.lineHeight + 0.1).toFixed(2)),
-      sample: 'Proportional harmony across fluid breakpoints',
+      sample: 'Fluid transitions between desktop and mobile',
     },
     {
-      token: 'H3 / Subhead',
+      token: 'Title 3',
       role: 'heading' as const,
       cssVar: 'var(--spec-h3-size)',
       px: h3Px,
       lh: Number((typography.heading.lineHeight + 0.16).toFixed(2)),
-      sample: 'Fine hairline spacing and disciplined measure',
+      sample: 'Clean section headings and card titles',
     },
     {
-      token: 'Body / Copy',
+      token: 'Body',
       role: 'body' as const,
       cssVar: 'var(--spec-body-size)',
       px: bodyPx,
       lh: typography.body.lineHeight,
       sample:
-        'A calm reading cadence balances x-height, generous leading, and unobtrusive paragraph rhythm.',
+        'Readable body copy stays comfortable across long paragraphs and compact UI controls.',
     },
     {
       token: 'Caption',
@@ -64,17 +64,16 @@ export function SpecimenWaterfall({
       cssVar: '0.8125rem',
       px: 13,
       lh: 1.5,
-      sample:
-        'Fig. 04 — Optical specimen set at 13px with subtle secondary ink contrast.',
+      sample: 'Secondary metadata, timestamps, and subtle interface descriptions.',
       muted: true,
     },
     {
-      token: 'Mono / Meta',
+      token: 'Monospace',
       role: 'mono' as const,
       cssVar: '0.75rem',
       px: 12,
       lh: 1.45,
-      sample: 'ISO 216 · 1120PX STAGE · CLAMP FLUID SCALE · WCAG AA',
+      sample: 'font-size: clamp(2.35rem, 5.2vw, 4.5rem);',
     },
   ];
 
@@ -85,14 +84,11 @@ export function SpecimenWaterfall({
       aria-labelledby="waterfall-heading"
     >
       <div className="ts-lower-header">
-        <div>
-          <div className="ts-lower-kicker">02 / Optical Hierarchy</div>
-          <h2 id="waterfall-heading" className="ts-lower-title">
-            Specimen Waterfall &amp; Type Scale
-          </h2>
-        </div>
+        <h2 id="waterfall-heading" className="ts-lower-title">
+          Type Scale
+        </h2>
         <div className="ts-section-meta">
-          Live computed at {Math.round(stageWidthPx)}px width
+          Live sizes at {Math.round(stageWidthPx)}px
         </div>
       </div>
 
@@ -102,7 +98,7 @@ export function SpecimenWaterfall({
             <div className="ts-waterfall-meta">
               <span className="ts-waterfall-token">{rung.token}</span>
               <span className="ts-waterfall-metrics">
-                {rung.px.toFixed(1)}px · LH {rung.lh.toFixed(2)}
+                {rung.px.toFixed(1)}px · {rung.lh.toFixed(2)}
               </span>
             </div>
 
@@ -120,7 +116,6 @@ export function SpecimenWaterfall({
                 color: rung.muted ? 'var(--ink-secondary)' : undefined,
                 fontFamily:
                   rung.role === 'mono' ? 'var(--ui-font-mono)' : undefined,
-                letterSpacing: rung.role === 'mono' ? '0.08em' : undefined,
               }}
             >
               {rung.sample}
@@ -132,33 +127,33 @@ export function SpecimenWaterfall({
       <div className="ts-glyph-grid">
         <div className="ts-glyph-box">
           <div className="ts-glyph-head">
-            <span>HEADING GLYPHS</span>
+            <span>Heading</span>
             <span>
               {typography.heading.family} · {typography.heading.weight}
             </span>
           </div>
           <div
             className="ts-glyph-chars spec-heading"
-            style={{ fontSize: '1.35rem', lineHeight: 1.45 }}
+            style={{ fontSize: '1.25rem', lineHeight: 1.48 }}
           >
             Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww
-            Xx Yy Zz · 0123456789 &amp; % $ —
+            Xx Yy Zz 0123456789
           </div>
         </div>
 
         <div className="ts-glyph-box">
           <div className="ts-glyph-head">
-            <span>BODY GLYPHS</span>
+            <span>Body</span>
             <span>
               {typography.body.family} · {typography.body.weight}
             </span>
           </div>
           <div
             className="ts-glyph-chars spec-body"
-            style={{ fontSize: '1.05rem', lineHeight: 1.65 }}
+            style={{ fontSize: '1rem', lineHeight: 1.65 }}
           >
             Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww
-            Xx Yy Zz · 0123456789 &amp; % $ —
+            Xx Yy Zz 0123456789
           </div>
         </div>
       </div>

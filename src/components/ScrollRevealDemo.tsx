@@ -12,13 +12,13 @@ interface ScrollRevealDemoProps {
 }
 
 const LINE_MASK_LINES = [
-  'Restraint gives',
-  'every letterform room',
-  'to resonate.',
+  'Smooth motion brings',
+  'typography to life',
+  'without distraction.',
 ];
 
 const WORD_REVEAL_TEXT =
-  'In editorial choreography, motion follows typographic hierarchy: lines emerge from clean baselines, sentences settle without bounce, and italic emphasis arrives as a quiet pause.';
+  'Subtle scroll choreography guides focus naturally—lines rise cleanly into view, words settle smoothly, and accents highlight key ideas.';
 
 export function ScrollRevealDemo({
   typography,
@@ -41,44 +41,41 @@ export function ScrollRevealDemo({
         },
       });
 
-      // 1. Staggered line mask reveal
       tl.fromTo(
         '.ts-line-inner',
         { yPercent: 110, opacity: 0 },
         {
           yPercent: 0,
           opacity: 1,
-          duration: 0.82,
-          stagger: 0.11,
+          duration: 0.78,
+          stagger: 0.1,
           ease: 'power4.out',
         },
         0
       );
 
-      // 2. Subtle fade-up word reveal
       tl.fromTo(
         '.ts-word-token',
         { y: 12, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.48,
+          duration: 0.45,
           stagger: 0.02,
           ease: 'power3.out',
         },
-        0.28
+        0.26
       );
 
-      // 3. Hairline rule + italic emphasis sweep
       tl.fromTo(
         '.ts-sweep-rule',
         { scaleX: 0 },
         {
           scaleX: 1,
-          duration: 0.72,
+          duration: 0.68,
           ease: 'power3.inOut',
         },
-        0.52
+        0.48
       );
 
       tl.fromTo(
@@ -87,27 +84,27 @@ export function ScrollRevealDemo({
         {
           opacity: 1,
           y: 0,
-          duration: 0.55,
+          duration: 0.5,
           ease: 'power2.out',
         },
-        0.64
+        0.58
       );
 
       tl.fromTo(
         '.ts-sweep-italic',
         {
           opacity: 0,
-          x: -14,
+          x: -12,
           clipPath: 'inset(0 100% 0 0)',
         },
         {
           opacity: 1,
           x: 0,
           clipPath: 'inset(0 0% 0 0)',
-          duration: 0.78,
+          duration: 0.72,
           ease: 'power3.out',
         },
-        0.74
+        0.68
       );
 
       timelineRef.current = tl;
@@ -119,7 +116,6 @@ export function ScrollRevealDemo({
     };
   }, []);
 
-  // Refresh ScrollTrigger positions whenever preview layout height changes
   useEffect(() => {
     const id = window.setTimeout(() => {
       ScrollTrigger.refresh();
@@ -144,10 +140,12 @@ export function ScrollRevealDemo({
     >
       <div className="ts-reveal-header">
         <div>
-          <div className="ts-lower-kicker">03 / GSAP ScrollTrigger Choreography</div>
           <h2 id="reveal-demo-title" className="ts-lower-title">
-            Editorial Text Reveal Studies
+            Scroll Motion
           </h2>
+          <div className="ts-reveal-subtitle">
+            GSAP ScrollTrigger text reveal previews
+          </div>
         </div>
 
         <button
@@ -156,14 +154,13 @@ export function ScrollRevealDemo({
           className="ts-replay-btn"
           onClick={handleReplay}
         >
-          <RotateCw size={13} strokeWidth={1.6} />
-          <span>Replay Animation</span>
+          <RotateCw size={13} strokeWidth={1.8} />
+          <span>Replay</span>
         </button>
       </div>
 
-      {/* Study A: Staggered Line Mask Reveal */}
       <div className="ts-reveal-study">
-        <div className="ts-study-label">Study A · Staggered Line Mask Reveal</div>
+        <div className="ts-study-label">Line Reveal</div>
         <div className="spec-heading ts-reveal-headline">
           {LINE_MASK_LINES.map((line) => (
             <span key={line} className="ts-line-mask">
@@ -173,9 +170,8 @@ export function ScrollRevealDemo({
         </div>
       </div>
 
-      {/* Study B: Subtle Fade-Up Word Reveal */}
       <div className="ts-reveal-study">
-        <div className="ts-study-label">Study B · Staggered Word Fade-Up</div>
+        <div className="ts-study-label">Word Cadence</div>
         <p className="spec-body ts-word-reveal-paragraph">
           {words.map((word, index) => (
             <span key={`${word}-${index}`} className="ts-word-token">
@@ -185,16 +181,15 @@ export function ScrollRevealDemo({
         </p>
       </div>
 
-      {/* Study C: Italic Emphasis Sweep */}
       <div className="ts-reveal-study">
-        <div className="ts-study-label">Study C · Hairline Rule &amp; Italic Emphasis Sweep</div>
+        <div className="ts-study-label">Emphasis Sweep</div>
         <div className="ts-italic-sweep-wrap">
           <div className="ts-sweep-rule" aria-hidden="true" />
           <div className="spec-heading ts-sweep-line">
             <span className="ts-sweep-prefix">
-              {typography.heading.family} paired with {typography.body.family} —{' '}
+              {typography.heading.family} + {typography.body.family} —{' '}
             </span>
-            <em className="ts-sweep-italic">composed for enduring legibility.</em>
+            <em className="ts-sweep-italic">built for modern interfaces.</em>
           </div>
         </div>
       </div>

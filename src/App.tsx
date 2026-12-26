@@ -74,11 +74,6 @@ export function App() {
     };
   }, [pairingKey, typography.heading.family, typography.body.family]);
 
-  // Preload crisp monospace UI font on first mount for clean code/metric readouts
-  useEffect(() => {
-    loadSpecimenFonts(['IBM Plex Mono']);
-  }, []);
-
   const handleToggleSidebar = useCallback(() => {
     if (window.innerWidth <= 960) {
       setMobileDrawerOpen((prev) => !prev);

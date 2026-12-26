@@ -7,10 +7,9 @@ interface ArticlePreviewProps {
 
 export function ArticlePreview({ copy, typography }: ArticlePreviewProps) {
   return (
-    <article className="ts-preview-inner" aria-label="Editorial article specimen">
+    <article className="ts-preview-inner" aria-label="Article specimen">
       <div className="ts-article-wrap">
         <div className="ts-article-category">
-          <span className="ts-article-rule" aria-hidden="true" />
           <span className="spec-eyebrow">{copy.kicker}</span>
         </div>
 
@@ -25,38 +24,30 @@ export function ArticlePreview({ copy, typography }: ArticlePreviewProps) {
         <p className="spec-body ts-article-deck">{copy.subhead}</p>
 
         <div className="ts-article-byline">
-          <div>
-            By <span className="ts-article-author">Clara Lindholm</span> ·{' '}
-            <span>Zurich &amp; Kyoto</span>
-          </div>
-          <div>December 2026 · 6 min read</div>
+          <span className="ts-article-author">Design Engineering</span>
+          <span>5 min read</span>
         </div>
 
         <div className="spec-body ts-article-prose">
           <p className="ts-dropcap">{copy.bodyLead}</p>
 
           <p>
-            Pairing <strong>{typography.heading.family}</strong> with{' '}
-            <strong>{typography.body.family}</strong> creates deliberate structural
-            tension between voice and utility. As explored in classic{' '}
-            <a
-              href="#specimen-waterfall"
-              className="ts-inline-link"
-            >
-              Swiss grid monographs
-            </a>
-            , optical sizing is never merely mathematical — line length, x-height,
-            and negative space around each hairline rule carry equal weight.
+            Combining <strong>{typography.heading.family}</strong> for headlines
+            with <strong>{typography.body.family}</strong> for body text keeps
+            hierarchy clear across both long-form reading and dense interface
+            screens. You can compare every step directly in the{' '}
+            <a href="#specimen-waterfall" className="ts-inline-link">
+              live type scale
+            </a>{' '}
+            below.
           </p>
 
           <blockquote className="ts-pullquote">
             <p className="spec-heading ts-pullquote-text">
-              &ldquo;Legibility is a quiet agreement between the letterform, the
-              column measure, and the reader&rsquo;s eye.&rdquo;
+              &ldquo;When typography is tuned well, the interface disappears and
+              only the content remains.&rdquo;
             </p>
-            <cite className="ts-pullquote-cite">
-              Notes on Typographic Proportion · Vol. IV
-            </cite>
+            <cite className="ts-pullquote-cite">Human Interface Principles</cite>
           </blockquote>
 
           <p>{copy.bodySecond}</p>

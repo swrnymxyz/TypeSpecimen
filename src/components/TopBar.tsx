@@ -43,23 +43,22 @@ export function TopBar({
           type="button"
           className="ts-icon-btn"
           onClick={onToggleSidebar}
-          aria-label={sidebarOpen ? 'Collapse controls sidebar' : 'Expand controls sidebar'}
+          aria-label={sidebarOpen ? 'Hide inspector' : 'Show inspector'}
           aria-expanded={sidebarOpen}
-          title={sidebarOpen ? 'Hide controls' : 'Show controls'}
+          title={sidebarOpen ? 'Hide inspector' : 'Show inspector'}
         >
           {sidebarOpen ? (
-            <PanelLeftClose size={16} strokeWidth={1.5} />
+            <PanelLeftClose size={17} strokeWidth={1.7} />
           ) : (
-            <PanelLeftOpen size={16} strokeWidth={1.5} />
+            <PanelLeftOpen size={17} strokeWidth={1.7} />
           )}
         </button>
 
         <div className="ts-brand">
-          <span className="ts-brand-mark" aria-hidden="true">
-            Ag
+          <span className="ts-brand-badge" aria-hidden="true">
+            Aa
           </span>
           <span className="ts-brand-wordmark">TypeSpecimen</span>
-          <span className="ts-brand-index">ED. 01</span>
         </div>
       </div>
 
@@ -67,7 +66,7 @@ export function TopBar({
         <div
           className="ts-segmented"
           role="group"
-          aria-label="Preview viewport width simulator"
+          aria-label="Preview viewport width"
         >
           {VIEWPORTS.map(({ id, label, icon: Icon }) => {
             const active = viewport === id;
@@ -80,7 +79,7 @@ export function TopBar({
                 onClick={() => onChangeViewport(id)}
                 aria-pressed={active}
               >
-                <Icon size={14} strokeWidth={1.5} />
+                <Icon size={14} strokeWidth={1.7} />
                 <span>{label}</span>
               </button>
             );
@@ -94,15 +93,15 @@ export function TopBar({
           type="button"
           className="ts-theme-btn"
           onClick={onToggleTheme}
-          aria-label={`Switch to ${theme === 'light' ? 'Obsidian dark' : 'Paper light'} theme`}
+          aria-label={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} appearance`}
         >
           {theme === 'light' ? (
-            <Moon size={14} strokeWidth={1.5} />
+            <Moon size={14} strokeWidth={1.7} />
           ) : (
-            <Sun size={14} strokeWidth={1.5} />
+            <Sun size={14} strokeWidth={1.7} />
           )}
           <span className="ts-theme-label">
-            {theme === 'light' ? 'Obsidian' : 'Paper'}
+            {theme === 'light' ? 'Dark' : 'Light'}
           </span>
         </button>
 
@@ -112,7 +111,7 @@ export function TopBar({
           className="ts-export-btn"
           onClick={onOpenExport}
         >
-          <Code2 size={14} strokeWidth={1.6} />
+          <Code2 size={14} strokeWidth={1.8} />
           <span className="ts-export-label">Export Code</span>
         </button>
       </div>

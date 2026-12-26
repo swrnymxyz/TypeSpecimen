@@ -64,7 +64,6 @@ export function ControlSidebar({
   const handleFamilyChange = (newFamily: string) => {
     const meta = FONT_MAP[newFamily];
     const weights = meta?.weights ?? [400];
-    // Snap weight to nearest supported weight so Google Fonts & browser rendering stay crisp
     const nearestWeight = weights.reduce((prev, curr) =>
       Math.abs(curr - roleSettings.weight) < Math.abs(prev - roleSettings.weight)
         ? curr
@@ -87,29 +86,29 @@ export function ControlSidebar({
       <aside
         id="control-sidebar"
         className={`ts-sidebar${!open ? ' is-collapsed' : ''}${mobileOpen ? ' is-mobile-open' : ''}`}
-        aria-label="Typography controls"
+        aria-label="Typography inspector"
       >
         <div className="ts-sidebar-mobile-header">
-          <span className="ts-section-label">Specimen Controls</span>
+          <span className="ts-section-label">Inspector</span>
           <button
             id="btn-close-mobile-drawer"
             type="button"
             className="ts-icon-btn"
             onClick={onCloseMobile}
-            aria-label="Close controls drawer"
+            aria-label="Close inspector"
           >
-            <X size={16} strokeWidth={1.5} />
+            <X size={16} strokeWidth={1.7} />
           </button>
         </div>
 
         <div className="ts-sidebar-scroll">
-          {/* 1. Curated Pairings */}
+          {/* Curated Pairings */}
           <section className="ts-sidebar-section" aria-labelledby="label-presets">
             <div className="ts-section-header">
               <span id="label-presets" className="ts-section-label">
-                01 / Pairings
+                Pairings
               </span>
-              <span className="ts-section-meta">{CURATED_PRESETS.length} presets</span>
+              <span className="ts-section-meta">{CURATED_PRESETS.length} styles</span>
             </div>
 
             <div className="ts-preset-list">
@@ -126,13 +125,13 @@ export function ControlSidebar({
                   >
                     <div className="ts-preset-info">
                       <span className="ts-preset-name">{preset.name}</span>
-                      <span className="ts-preset-tag">{preset.tag}</span>
+                      <span className="ts-preset-tag">{preset.subtitle}</span>
                     </div>
                     <span
                       className="ts-preset-glyph"
                       style={{
-                        fontFamily: `'${preset.heading.family}', serif`,
-                        fontStyle: preset.heading.italic ? 'italic' : 'normal',
+                        fontFamily: `'${preset.heading.family}', sans-serif`,
+                        fontWeight: preset.heading.weight,
                       }}
                       aria-hidden="true"
                     >
@@ -144,14 +143,14 @@ export function ControlSidebar({
             </div>
           </section>
 
-          {/* 2. Heading & Body Controls */}
+          {/* Heading & Body Typography */}
           <section className="ts-sidebar-section" aria-labelledby="label-typography">
             <div className="ts-section-header">
               <span id="label-typography" className="ts-section-label">
-                02 / Typeface
+                Typography
               </span>
               <span className="ts-section-meta">
-                {roleFontMeta?.category ?? 'editorial'}
+                {roleFontMeta?.classification ?? 'Custom'}
               </span>
             </div>
 
@@ -183,9 +182,6 @@ export function ControlSidebar({
                 <label htmlFor="select-font-family" className="ts-field-label">
                   Font Family
                 </label>
-                <span className="ts-field-value">
-                  {roleFontMeta?.classification.split(' ')[0]}
-                </span>
               </div>
               <select
                 id="select-font-family"
@@ -195,7 +191,7 @@ export function ControlSidebar({
               >
                 {FONT_CATALOG.map((font) => (
                   <option key={font.family} value={font.family}>
-                    {font.family} ({font.category})
+                    {font.family}
                   </option>
                 ))}
               </select>
@@ -204,7 +200,7 @@ export function ControlSidebar({
             <div className="ts-field">
               <div className="ts-field-row">
                 <label htmlFor="select-font-weight" className="ts-field-label">
-                  Weight &amp; Style
+                  Weight
                 </label>
                 <span className="ts-field-value">
                   {roleSettings.weight}
@@ -234,13 +230,9 @@ export function ControlSidebar({
                     onUpdateRole(activeRole, { italic: !roleSettings.italic })
                   }
                   aria-pressed={roleSettings.italic}
-                  title={
-                    roleFontMeta?.hasItalic
-                      ? 'Toggle italic style'
-                      : 'Toggle synthetic oblique style'
-                  }
+                  title="Toggle italic style"
                 >
-                  <Italic size={13} strokeWidth={1.7} />
+                  <Italic size={13} strokeWidth={1.8} />
                   <span>Italic</span>
                 </button>
               </div>
@@ -294,8 +286,7 @@ export function ControlSidebar({
 
             <div className="ts-field">
               <div className="ts-field-row">
-                <span className="ts-field-label">Text Transform</span>
-                <span className="ts-field-value">{roleSettings.textTransform}</span>
+                <span className="ts-field-label">Case</span>
               </div>
               <div className="ts-transform-group" role="group" aria-label="Text transform">
                 {TRANSFORMS.map(({ value, label }) => (
@@ -316,13 +307,13 @@ export function ControlSidebar({
             </div>
           </section>
 
-          {/* 3. Fluid clamp() Sizing */}
+          {/* Fluid clamp() Scale */}
           <section className="ts-sidebar-section" aria-labelledby="label-clamp">
             <div className="ts-section-header">
               <span id="label-clamp" className="ts-section-label">
-                03 / Fluid clamp()
+                Fluid Scale
               </span>
-              <span className="ts-section-meta">rem · vw</span>
+              <span className="ts-section-meta">CSS clamp()</span>
             </div>
 
             <div className="ts-role-tabs" role="tablist" aria-label="Fluid clamp role">
@@ -334,7 +325,7 @@ export function ControlSidebar({
                 className={`ts-role-tab${activeClampRole === 'heading' ? ' is-active' : ''}`}
                 onClick={() => setActiveClampRole('heading')}
               >
-                Display / H1
+                Display
               </button>
               <button
                 id="tab-clamp-body"
@@ -351,7 +342,7 @@ export function ControlSidebar({
             <div className="ts-field">
               <div className="ts-field-row">
                 <label htmlFor="range-clamp-min" className="ts-field-label">
-                  Min Size (rem)
+                  Min Size
                 </label>
                 <span className="ts-field-value">
                   {formatNum(clampSettings.minRem, 3)}rem
@@ -374,7 +365,7 @@ export function ControlSidebar({
             <div className="ts-field">
               <div className="ts-field-row">
                 <label htmlFor="range-clamp-vw" className="ts-field-label">
-                  Preferred Scaler (vw)
+                  Fluid Scaler
                 </label>
                 <span className="ts-field-value">
                   {formatNum(clampSettings.preferredVw, 2)}vw
@@ -397,7 +388,7 @@ export function ControlSidebar({
             <div className="ts-field">
               <div className="ts-field-row">
                 <label htmlFor="range-clamp-max" className="ts-field-label">
-                  Max Size (rem)
+                  Max Size
                 </label>
                 <span className="ts-field-value">
                   {formatNum(clampSettings.maxRem, 3)}rem
@@ -422,13 +413,13 @@ export function ControlSidebar({
                 {formatClampCss(clampSettings, 'vw')}
               </div>
               <div className="ts-clamp-computed">
-                <span>Computed at {Math.round(stageWidthPx)}px</span>
+                <span>At {Math.round(stageWidthPx)}px</span>
                 <strong id="clamp-computed-px">{computedPx.toFixed(1)}px</strong>
               </div>
             </div>
           </section>
 
-          {/* 4. Custom Copy Editor */}
+          {/* Custom Copy Editor */}
           <section className="ts-sidebar-section" aria-labelledby="label-copy">
             <button
               id="btn-toggle-copy-editor"
@@ -438,12 +429,12 @@ export function ControlSidebar({
               aria-expanded={copyEditorOpen}
             >
               <span id="label-copy" className="ts-section-label">
-                04 / Custom Copy
+                Custom Copy
               </span>
               {copyEditorOpen ? (
-                <ChevronUp size={15} strokeWidth={1.5} />
+                <ChevronUp size={15} strokeWidth={1.7} />
               ) : (
-                <ChevronDown size={15} strokeWidth={1.5} />
+                <ChevronDown size={15} strokeWidth={1.7} />
               )}
             </button>
 
@@ -452,7 +443,7 @@ export function ControlSidebar({
                 <div>
                   <div className="ts-field-row">
                     <label htmlFor="input-copy-kicker" className="ts-field-label">
-                      Kicker / Eyebrow
+                      Eyebrow
                     </label>
                   </div>
                   <input
@@ -467,7 +458,7 @@ export function ControlSidebar({
                 <div>
                   <div className="ts-field-row">
                     <label htmlFor="input-copy-headline" className="ts-field-label">
-                      Headline Lead
+                      Headline Start
                     </label>
                   </div>
                   <input
@@ -482,7 +473,7 @@ export function ControlSidebar({
                 <div>
                   <div className="ts-field-row">
                     <label htmlFor="input-copy-accent" className="ts-field-label">
-                      Italic Accent Word
+                      Italic Accent
                     </label>
                   </div>
                   <input
@@ -497,7 +488,7 @@ export function ControlSidebar({
                 <div>
                   <div className="ts-field-row">
                     <label htmlFor="input-copy-headline-end" className="ts-field-label">
-                      Headline Ending
+                      Headline End
                     </label>
                   </div>
                   <input
@@ -512,7 +503,7 @@ export function ControlSidebar({
                 <div>
                   <div className="ts-field-row">
                     <label htmlFor="input-copy-body" className="ts-field-label">
-                      Body Sample Copy
+                      Body Sample
                     </label>
                   </div>
                   <textarea
@@ -529,7 +520,7 @@ export function ControlSidebar({
                   className="ts-link-btn"
                   onClick={() => onUpdateCopy(DEFAULT_COPY)}
                 >
-                  Restore default specimen copy
+                  Reset sample text
                 </button>
               </div>
             )}
@@ -543,8 +534,8 @@ export function ControlSidebar({
             className="ts-reset-btn"
             onClick={onResetPreset}
           >
-            <RotateCcw size={13} strokeWidth={1.6} />
-            <span>Reset Preset Defaults</span>
+            <RotateCcw size={13} strokeWidth={1.7} />
+            <span>Reset Preset</span>
           </button>
         </div>
       </aside>

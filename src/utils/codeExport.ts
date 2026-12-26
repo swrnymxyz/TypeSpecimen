@@ -41,20 +41,22 @@ export function generateCssExport(state: TypographyState, theme: ThemeMode): str
 
   const paletteBlock =
     theme === 'dark'
-      ? `  --color-bg: #0F0F0E;
-  --color-ink: #F2F0EB;
-  --color-muted: #9A9891;
-  --color-border: #242422;`
-      : `  --color-bg: #FAF9F6;
-  --color-ink: #141413;
-  --color-muted: #6B6A66;
-  --color-border: #E5E3DC;`;
+      ? `  --color-bg: #000000;
+  --color-surface: #1C1C1E;
+  --color-ink: #F5F5F7;
+  --color-muted: #A1A1A6;
+  --color-accent: #0A84FF;`
+      : `  --color-bg: #F5F5F7;
+  --color-surface: #FFFFFF;
+  --color-ink: #1D1D1F;
+  --color-muted: #6E6E73;
+  --color-accent: #0071E3;`;
 
-  return `/* TypeSpecimen — Generated Editorial Typography System */
+  return `/* TypeSpecimen — Generated Typography System */
 @import url('${googleFontsUrl}');
 
 :root {
-  /* Palette (${theme === 'dark' ? 'Obsidian Dark' : 'Paper Light'}) */
+  /* Palette (${theme === 'dark' ? 'Dark' : 'Light'}) */
 ${paletteBlock}
 
   /* Font Families */
