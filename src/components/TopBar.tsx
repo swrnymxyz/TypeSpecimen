@@ -1,6 +1,7 @@
 import {
   CircleHelp,
   Code2,
+  Link2,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -15,6 +16,7 @@ interface TopBarProps {
   onToggleSidebar: () => void;
   onOpenExport: () => void;
   onOpenGuide: () => void;
+  onShareLink: () => void;
   onGoHome: () => void;
 }
 
@@ -25,6 +27,7 @@ export function TopBar({
   onToggleSidebar,
   onOpenExport,
   onOpenGuide,
+  onShareLink,
   onGoHome,
 }: TopBarProps) {
   return (
@@ -63,6 +66,18 @@ export function TopBar({
 
       <div className="ts-topbar-right">
         <div className="ts-utility-group" role="group" aria-label="Workspace utilities">
+          <button
+            id="btn-share-link"
+            type="button"
+            className="ts-theme-btn"
+            onClick={onShareLink}
+            aria-label="Copy shareable link to current typography setup"
+            title="Copy shareable URL"
+          >
+            <Link2 size={14} strokeWidth={1.8} />
+            <span className="ts-theme-label">Share</span>
+          </button>
+
           <button
             id="btn-open-guide"
             type="button"

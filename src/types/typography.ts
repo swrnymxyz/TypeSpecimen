@@ -2,7 +2,14 @@ export type ThemeMode = 'light' | 'dark';
 
 export type ViewportMode = 'desktop' | 'tablet' | 'mobile';
 
-export type PreviewLayout = 'hero' | 'article' | 'cards' | 'gallery';
+export type PreviewLayout =
+  | 'gallery'
+  | 'hero'
+  | 'article'
+  | 'cards'
+  | 'poster'
+  | 'dashboard'
+  | 'compare';
 
 export type TextTransform = 'none' | 'uppercase' | 'capitalize';
 
@@ -26,6 +33,34 @@ export type PairingStructure =
   | 'sans-serif'
   | 'display'
   | 'mono';
+
+export type ModularScaleId =
+  | 'custom'
+  | 'minor-third'
+  | 'major-third'
+  | 'perfect-fourth'
+  | 'augmented-fourth'
+  | 'golden-ratio';
+
+export interface OpenTypeFeatures {
+  tnum: boolean; // Tabular numerals
+  liga: boolean; // Standard & discretionary ligatures
+  smcp: boolean; // Small caps
+  opsz: boolean; // Optical sizing
+}
+
+export interface BrandColors {
+  enabled: boolean;
+  background: string;
+  ink: string;
+  accent: string;
+}
+
+export interface CustomFontMeta {
+  family: string;
+  fileName: string;
+  format: string;
+}
 
 export interface PairingCategoryMeta {
   id: PairingCategoryId;

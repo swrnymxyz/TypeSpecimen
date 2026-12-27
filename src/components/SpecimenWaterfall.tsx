@@ -1,19 +1,25 @@
-import type { TypographyState } from '../types/typography';
+import type { ModularScaleId, TypographyState } from '../types/typography';
 import { computeClampPx, scaleClamp } from '../utils/codeExport';
+import { getScaleMultipliers, MODULAR_SCALES } from '../utils/designTools';
 
 interface SpecimenWaterfallProps {
   typography: TypographyState;
+  scaleId: ModularScaleId;
   stageWidthPx: number;
 }
 
 export function SpecimenWaterfall({
   typography,
+  scaleId,
   stageWidthPx,
 }: SpecimenWaterfallProps) {
+  const mult = getScaleMultipliers(scaleId);
+  const scaleMeta = MODULAR_SCALES.find((m) => m.id === scaleId);
+
   const displayPx = computeClampPx(typography.heading.clamp, stageWidthPx);
-  const h1Px = computeClampPx(scaleClamp(typography.heading.clamp, 0.82), stageWidthPx);
-  const h2Px = computeClampPx(scaleClamp(typography.heading.clamp, 0.62), stageWidthPx);
-  const h3Px = computeClampPx(scaleClamp(typography.heading.clamp, 0.45), stageWidthPx);
+  const h1Px = computeClampPx(scaleClamp(typography.heading.clamp, mult.h1), stageWidthPx);
+  const h2Px = computeClampPx(scaleClamp(typography.heading.clamp, mult.h2), stageWidthPx);
+  const h3Px = computeClampPx(scaleClamp(typography.heading.clamp, mult.h3), stageWidthPx);
   const bodyPx = computeClampPx(typography.body.clamp, stageWidthPx);
 
   const rungs = [
@@ -73,7 +79,7 @@ export function SpecimenWaterfall({
       cssVar: '0.75rem',
       px: 12,
       lh: 1.45,
-      sample: 'font-size: clamp(2.35rem, 5.2vw, 4.5rem);',
+      sample: '0123456789 · font-size: clamp(2.35rem, 5.2vw, 4.5rem);',
     },
   ];
 
@@ -88,6 +94,7 @@ export function SpecimenWaterfall({
           Type Scale
         </h2>
         <div className="ts-section-meta">
+          {scaleMeta && scaleMeta.ratio ? `${scaleMeta.label} · ` : ''}
           Live sizes at {Math.round(stageWidthPx)}px
         </div>
       </div>
@@ -137,7 +144,7 @@ export function SpecimenWaterfall({
             style={{ fontSize: '1.25rem', lineHeight: 1.48 }}
           >
             Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww
-            Xx Yy Zz 0123456789
+            Xx Yy Zz 0123456789 fi fl ff
           </div>
         </div>
 
@@ -153,7 +160,7 @@ export function SpecimenWaterfall({
             style={{ fontSize: '1rem', lineHeight: 1.65 }}
           >
             Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww
-            Xx Yy Zz 0123456789
+            Xx Yy Zz 0123456789 fi fl ff
           </div>
         </div>
       </div>

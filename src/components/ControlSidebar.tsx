@@ -4,13 +4,15 @@ import {
   ChevronDown,
   ChevronUp,
   Italic,
+  Palette,
   RotateCcw,
   Search,
   SlidersHorizontal,
+  Upload,
   X,
 } from 'lucide-react';
-import type { RefObject } from 'react';
-import { useMemo, useState } from 'react';
+import type { ChangeEvent, RefObject } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { SidebarSortMode } from '../App';
 import {
   DEFAULT_COPY,
@@ -19,15 +21,27 @@ import {
   PAIRING_CATEGORIES,
 } from '../data/presets';
 import type {
+  BrandColors,
   ClampConfig,
+  CustomFontMeta,
+  ModularScaleId,
+  OpenTypeFeatures,
   PairingCategoryId,
   SpecimenCopy,
   TextTransform,
+  ThemeMode,
   TypePreset,
   TypeRoleSettings,
   TypographyState,
 } from '../types/typography';
 import { computeClampPx, formatClampCss, formatNum } from '../utils/codeExport';
+import {
+  BRAND_PALETTE_PRESETS,
+  estimateFontBudget,
+  getEffectiveSurfaceColors,
+  gradeContrast,
+  MODULAR_SCALES,
+} from '../utils/designTools';
 
 interface ControlSidebarProps {
   open: boolean;
@@ -50,6 +64,16 @@ interface ControlSidebarProps {
   onSwapFonts: () => void;
   onUpdateRole: (role: 'heading' | 'body', patch: Partial<TypeRoleSettings>) => void;
   onUpdateClamp: (role: 'heading' | 'body', patch: Partial<ClampConfig>) => void;
+  scaleId: ModularScaleId;
+  onSelectModularScale: (scaleId: ModularScaleId) => void;
+  openType: OpenTypeFeatures;
+  onToggleOpenType: (feature: keyof OpenTypeFeatures) => void;
+  brandColors: BrandColors;
+  onUpdateBrandColors: (patch: Partial<BrandColors>) => void;
+  onResetBrandColors: () => void;
+  theme: ThemeMode;
+  customFonts: CustomFontMeta[];
+  onUploadLocalFont: (file: File, targetRole: 'heading' | 'body') => void;
   copy: SpecimenCopy;
   onUpdateCopy: (patch: Partial<SpecimenCopy>) => void;
   onResetPreset: () => void;
@@ -60,6 +84,13 @@ const TRANSFORMS: { value: TextTransform; label: string }[] = [
   { value: 'none', label: 'Normal' },
   { value: 'uppercase', label: 'UPPER' },
   { value: 'capitalize', label: 'Title' },
+];
+
+const OPENTYPE_ITEMS: { key: keyof OpenTypeFeatures; code: string; title: string }[] = [
+  { key: 'tnum', code: 'tnum', title: 'Tabular Numerals (aligned numbers for tables & KPIs)' },
+  { key: 'liga', code: 'liga', title: 'Standard & Discretionary Ligatures' },
+  { key: 'smcp', code: 'smcp', title: 'Small Caps' },
+  { key: 'opsz', code: 'opsz', title: 'Optical Sizing (auto)' },
 ];
 
 export function ControlSidebar({
@@ -83,6 +114,16 @@ export function ControlSidebar({
   onSwapFonts,
   onUpdateRole,
   onUpdateClamp,
+  scaleId,
+  onSelectModularScale,
+  openType,
+  onToggleOpenType,
+  brandColors,
+  onUpdateBrandColors,
+  onResetBrandColors,
+  theme,
+  customFonts,
+  onUploadLocalFont,
   copy,
   onUpdateCopy,
   onResetPreset,
@@ -90,7 +131,9 @@ export function ControlSidebar({
 }: ControlSidebarProps) {
   const [activeRole, setActiveRole] = useState<'heading' | 'body'>('heading');
   const [activeClampRole, setActiveClampRole] = useState<'heading' | 'body'>('heading');
+  const [colorsOpen, setColorsOpen] = useState(false);
   const [copyEditorOpen, setCopyEditorOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const groupedPresets = useMemo(() => {
     const groups: { id: string; label: string; items: TypePreset[] }[] = [];
@@ -106,7 +149,7 @@ export function ControlSidebar({
 
   const roleSettings = typography[activeRole];
   const roleFontMeta = FONT_MAP[roleSettings.family];
-  const availableWeights = roleFontMeta?.weights ?? [400, 500, 600, 700];
+  const availableWeights = roleFontMeta?.weights ?? [300, 400, 500, 600, 700];
 
   const clampSettings = typography[activeClampRole].clamp;
   const clampLimits =
@@ -115,6 +158,19 @@ export function ControlSidebar({
       : { min: [0.75, 1.35, 0.025], vw: [0.6, 2.5, 0.05], max: [0.9, 1.75, 0.025] };
 
   const computedPx = computeClampPx(clampSettings, stageWidthPx);
+
+  const budget = useMemo(
+    () =>
+      estimateFontBudget(
+        typography,
+        customFonts.map((f) => f.family)
+      ),
+    [typography, customFonts]
+  );
+
+  const surface = getEffectiveSurfaceColors(theme, brandColors);
+  const inkGrade = gradeContrast(surface.background, surface.ink);
+  const accentGrade = gradeContrast(surface.background, surface.accent);
 
   const handleFamilyChange = (newFamily: string) => {
     const meta = FONT_MAP[newFamily];
@@ -128,6 +184,14 @@ export function ControlSidebar({
       family: newFamily,
       weight: nearestWeight,
     });
+  };
+
+  const handleFilePicked = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      onUploadLocalFont(file, activeRole);
+      event.target.value = '';
+    }
   };
 
   const renderPresetCard = (preset: TypePreset) => {
@@ -224,7 +288,7 @@ export function ControlSidebar({
         </div>
 
         <div className="ts-sidebar-scroll">
-          {/* Primary Single Location for Search & Style Categories */}
+          {/* 1. Primary Single Location for Search & Style Categories */}
           <section className="ts-sidebar-section" aria-labelledby="label-presets">
             <div className="ts-section-header">
               <span id="label-presets" className="ts-section-label">
@@ -343,7 +407,7 @@ export function ControlSidebar({
             </div>
           </section>
 
-          {/* Bottom Typography Inspector Dock */}
+          {/* 2. Typography Inspector Dock + Local Font Upload + OpenType + Budget */}
           <section
             className="ts-sidebar-section ts-typography-dock"
             aria-labelledby="label-typography"
@@ -404,21 +468,48 @@ export function ControlSidebar({
                 <label htmlFor="select-font-family" className="ts-field-label">
                   Font Family
                 </label>
-                <span className="ts-field-value">
-                  {FONT_CATALOG.length} fonts
-                </span>
+                <button
+                  id="btn-upload-local-font"
+                  type="button"
+                  className="ts-upload-inline-btn"
+                  onClick={() => fileInputRef.current?.click()}
+                  title="Upload a local .woff2, .ttf, or .otf font file (runs 100% in browser)"
+                >
+                  <Upload size={11} strokeWidth={1.9} />
+                  <span>Upload font</span>
+                </button>
+                <input
+                  ref={fileInputRef}
+                  id="input-upload-font"
+                  type="file"
+                  accept=".woff2,.woff,.ttf,.otf"
+                  className="ts-sr-only"
+                  onChange={handleFilePicked}
+                />
               </div>
+
               <select
                 id="select-font-family"
                 className="ts-select"
                 value={roleSettings.family}
                 onChange={(e) => handleFamilyChange(e.target.value)}
               >
-                {FONT_CATALOG.map((font) => (
-                  <option key={font.family} value={font.family}>
-                    {font.family}
-                  </option>
-                ))}
+                {customFonts.length > 0 && (
+                  <optgroup label="Custom Uploaded">
+                    {customFonts.map((font) => (
+                      <option key={font.family} value={font.family}>
+                        {font.family} (Local)
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                <optgroup label={`Google Fonts (${FONT_CATALOG.length})`}>
+                  {FONT_CATALOG.map((font) => (
+                    <option key={font.family} value={font.family}>
+                      {font.family}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </div>
 
@@ -530,15 +621,76 @@ export function ControlSidebar({
                 ))}
               </div>
             </div>
+
+            {/* OpenType Feature Toggles */}
+            <div className="ts-field">
+              <div className="ts-field-row">
+                <span className="ts-field-label">OpenType Features</span>
+              </div>
+              <div className="ts-opentype-grid" role="group" aria-label="OpenType features">
+                {OPENTYPE_ITEMS.map(({ key, code, title }) => {
+                  const active = openType[key];
+                  return (
+                    <button
+                      key={key}
+                      id={`btn-ot-${key}`}
+                      type="button"
+                      className={`ts-ot-btn${active ? ' is-active' : ''}`}
+                      onClick={() => onToggleOpenType(key)}
+                      aria-pressed={active}
+                      title={title}
+                    >
+                      {code}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Webfont Performance Budget Readout */}
+            <div id="font-budget-readout" className="ts-budget-bar">
+              <span>
+                {budget.familiesCount} {budget.familiesCount === 1 ? 'family' : 'families'} ·{' '}
+                {budget.stylesCount} styles
+              </span>
+              <span
+                className={`ts-budget-pill is-${budget.rating.toLowerCase()}`}
+                title="Estimated WOFF2 webfont payload"
+              >
+                ~{budget.estimatedKb} KB · {budget.rating}
+              </span>
+            </div>
           </section>
 
-          {/* Fluid clamp() Scale */}
+          {/* 3. Fluid clamp() Scale + Modular Ratio Selector */}
           <section className="ts-sidebar-section" aria-labelledby="label-clamp">
             <div className="ts-section-header">
               <span id="label-clamp" className="ts-section-label">
                 Fluid Scale
               </span>
               <span className="ts-section-meta">CSS clamp()</span>
+            </div>
+
+            <div className="ts-field">
+              <div className="ts-field-row">
+                <label htmlFor="select-modular-scale" className="ts-field-label">
+                  Modular Ratio
+                </label>
+              </div>
+              <select
+                id="select-modular-scale"
+                className="ts-select"
+                value={scaleId}
+                onChange={(e) =>
+                  onSelectModularScale(e.target.value as ModularScaleId)
+                }
+              >
+                {MODULAR_SCALES.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="ts-role-tabs" role="tablist" aria-label="Fluid clamp role">
@@ -644,7 +796,157 @@ export function ControlSidebar({
             </div>
           </section>
 
-          {/* Custom Copy Editor */}
+          {/* 4. Brand Colors & Live WCAG Contrast Checker */}
+          <section className="ts-sidebar-section" aria-labelledby="label-brand-colors">
+            <button
+              id="btn-toggle-brand-colors"
+              type="button"
+              className="ts-copy-toggle"
+              onClick={() => setColorsOpen((v) => !v)}
+              aria-expanded={colorsOpen}
+            >
+              <span id="label-brand-colors" className="ts-section-label-icon">
+                <Palette size={13} strokeWidth={1.8} aria-hidden="true" />
+                <span>Brand Colors</span>
+              </span>
+              <span className="ts-wcag-header-right">
+                <span
+                  id="wcag-header-badge"
+                  className={`ts-wcag-pill${inkGrade.pass ? ' is-pass' : ' is-fail'}`}
+                >
+                  {inkGrade.ratio.toFixed(1)}:1 {inkGrade.label}
+                </span>
+                {colorsOpen ? (
+                  <ChevronUp size={15} strokeWidth={1.7} />
+                ) : (
+                  <ChevronDown size={15} strokeWidth={1.7} />
+                )}
+              </span>
+            </button>
+
+            {colorsOpen && (
+              <div className="ts-colors-panel">
+                <div className="ts-palette-presets">
+                  {BRAND_PALETTE_PRESETS.map((pal) => (
+                    <button
+                      key={pal.id}
+                      id={`palette-${pal.id}`}
+                      type="button"
+                      className="ts-palette-chip"
+                      onClick={() =>
+                        onUpdateBrandColors({
+                          enabled: true,
+                          background: pal.background,
+                          ink: pal.ink,
+                          accent: pal.accent,
+                        })
+                      }
+                    >
+                      <span
+                        className="ts-palette-dot"
+                        style={{
+                          backgroundColor: pal.background,
+                          borderColor: pal.accent,
+                        }}
+                        aria-hidden="true"
+                      />
+                      <span>{pal.name}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="ts-color-pickers">
+                  <label className="ts-color-row">
+                    <span>Surface</span>
+                    <div className="ts-color-input-wrap">
+                      <code>{surface.background.toUpperCase()}</code>
+                      <input
+                        id="input-color-bg"
+                        type="color"
+                        value={surface.background}
+                        onChange={(e) =>
+                          onUpdateBrandColors({
+                            enabled: true,
+                            background: e.target.value,
+                            ink: surface.ink,
+                            accent: surface.accent,
+                          })
+                        }
+                      />
+                    </div>
+                  </label>
+
+                  <label className="ts-color-row">
+                    <span>Text Ink</span>
+                    <div className="ts-color-input-wrap">
+                      <code>{surface.ink.toUpperCase()}</code>
+                      <input
+                        id="input-color-ink"
+                        type="color"
+                        value={surface.ink}
+                        onChange={(e) =>
+                          onUpdateBrandColors({
+                            enabled: true,
+                            background: surface.background,
+                            ink: e.target.value,
+                            accent: surface.accent,
+                          })
+                        }
+                      />
+                    </div>
+                  </label>
+
+                  <label className="ts-color-row">
+                    <span>Accent</span>
+                    <div className="ts-color-input-wrap">
+                      <code>{surface.accent.toUpperCase()}</code>
+                      <input
+                        id="input-color-accent"
+                        type="color"
+                        value={surface.accent}
+                        onChange={(e) =>
+                          onUpdateBrandColors({
+                            enabled: true,
+                            background: surface.background,
+                            ink: surface.ink,
+                            accent: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                  </label>
+                </div>
+
+                <div className="ts-wcag-breakdown">
+                  <div className="ts-wcag-row">
+                    <span>Body Ink Contrast</span>
+                    <strong className={inkGrade.pass ? 'is-pass' : 'is-fail'}>
+                      {inkGrade.ratio.toFixed(2)}:1 · {inkGrade.label}
+                    </strong>
+                  </div>
+                  <div className="ts-wcag-row">
+                    <span>Accent / Link Contrast</span>
+                    <strong className={accentGrade.pass ? 'is-pass' : 'is-fail'}>
+                      {accentGrade.ratio.toFixed(2)}:1 · {accentGrade.label}
+                    </strong>
+                  </div>
+                </div>
+
+                {brandColors.enabled && (
+                  <button
+                    id="btn-reset-colors"
+                    type="button"
+                    className="ts-link-btn"
+                    onClick={onResetBrandColors}
+                  >
+                    Reset to theme colors
+                  </button>
+                )}
+              </div>
+            )}
+          </section>
+
+          {/* 5. Custom Copy Editor */}
           <section className="ts-sidebar-section" aria-labelledby="label-copy">
             <button
               id="btn-toggle-copy-editor"

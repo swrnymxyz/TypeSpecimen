@@ -14,7 +14,11 @@ import {
   PAIRING_STRUCTURES,
 } from './data/presets';
 import type {
+  BrandColors,
   ClampConfig,
+  CustomFontMeta,
+  ModularScaleId,
+  OpenTypeFeatures,
   PairingCategoryId,
   PairingStructure,
   PreviewLayout,
@@ -26,7 +30,16 @@ import type {
   ViewportMode,
 } from './types/typography';
 import { generateCssExport } from './utils/codeExport';
+import {
+  buildShareUrl,
+  computeModularHeadingClamp,
+  DEFAULT_BRAND_COLORS,
+  DEFAULT_OPENTYPE,
+  MODULAR_SCALES,
+  parseShareUrl,
+} from './utils/designTools';
 import { areSpecimenFontsLoaded, loadSpecimenFonts } from './utils/fontLoader';
+import { downloadSpecimenPng } from './utils/pngExport';
 
 export type SidebarSortMode = 'grouped' | 'alpha' | 'saved';
 
@@ -92,11 +105,28 @@ async function copyTextToClipboard(text: string): Promise<void> {
   }
 }
 
+function inferFontFormat(fileName: string): string {
+  const lower = fileName.toLowerCase();
+  if (lower.endsWith('.woff2')) return 'woff2';
+  if (lower.endsWith('.woff')) return 'woff';
+  if (lower.endsWith('.otf')) return 'opentype';
+  return 'truetype';
+}
+
 export function App() {
-  const [view, setView] = useState<'landing' | 'studio'>('landing');
-  const [theme, setTheme] = useState<ThemeMode>('light');
+  // Parse shareable URL params once on first mount
+  const initialShared = useMemo(() => parseShareUrl(), []);
+
+  const [view, setView] = useState<'landing' | 'studio'>(() =>
+    initialShared ? 'studio' : 'landing'
+  );
+  const [theme, setTheme] = useState<ThemeMode>(
+    () => initialShared?.theme ?? 'light'
+  );
   const [viewport, setViewport] = useState<ViewportMode>('desktop');
-  const [activeLayout, setActiveLayout] = useState<PreviewLayout>('gallery');
+  const [activeLayout, setActiveLayout] = useState<PreviewLayout>(
+    () => initialShared?.layout ?? 'gallery'
+  );
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
   const [exportOpen, setExportOpen] = useState<boolean>(false);
@@ -104,7 +134,7 @@ export function App() {
   const [welcomeDismissed, setWelcomeDismissed] =
     useState<boolean>(readWelcomeDismissed);
 
-  // Single unified filter & sort state shared across Sidebar & Gallery
+  // Unified filter & sort state shared across Sidebar & Gallery
   const [selectedCategory, setSelectedCategory] =
     useState<PairingCategoryId>('all');
   const [selectedStructure, setSelectedStructure] =
@@ -112,13 +142,46 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortMode, setSortMode] = useState<SidebarSortMode>('grouped');
 
-  const [activePresetId, setActivePresetId] = useState<string>(
-    CURATED_PRESETS[0].id
-  );
+  const initialPresetId = initialShared?.presetId ?? CURATED_PRESETS[0].id;
+  const [activePresetId, setActivePresetId] = useState<string>(initialPresetId);
   const [savedIds, setSavedIds] = useState<string[]>(readSavedPairings);
-  const [typography, setTypography] = useState<TypographyState>(() =>
-    clonePresetTypography(CURATED_PRESETS[0].id)
+
+  const [scaleId, setScaleId] = useState<ModularScaleId>(
+    () => initialShared?.scaleId ?? 'custom'
   );
+  const [openType, setOpenType] = useState<OpenTypeFeatures>(() => ({
+    ...DEFAULT_OPENTYPE,
+    ...(initialShared?.openType ?? {}),
+  }));
+  const [brandColors, setBrandColors] = useState<BrandColors>(() => ({
+    ...DEFAULT_BRAND_COLORS,
+    ...(initialShared?.brandColors ?? {}),
+  }));
+  const [customFonts, setCustomFonts] = useState<CustomFontMeta[]>([]);
+
+  const [typography, setTypography] = useState<TypographyState>(() => {
+    const base = clonePresetTypography(initialPresetId);
+    if (initialShared?.headingFamily) {
+      base.heading.family = initialShared.headingFamily;
+    }
+    if (initialShared?.headingWeight) {
+      base.heading.weight = initialShared.headingWeight;
+    }
+    if (initialShared?.headingItalic) {
+      base.heading.italic = true;
+    }
+    if (initialShared?.bodyFamily) {
+      base.body.family = initialShared.bodyFamily;
+    }
+    if (initialShared?.bodyWeight) {
+      base.body.weight = initialShared.bodyWeight;
+    }
+    if (initialShared?.bodyItalic) {
+      base.body.italic = true;
+    }
+    return base;
+  });
+
   const [copy, setCopy] = useState<SpecimenCopy>(DEFAULT_COPY);
   const [stageWidthPx, setStageWidthPx] = useState<number>(1080);
   const [loadedPairingKey, setLoadedPairingKey] = useState<string>('');
@@ -136,7 +199,7 @@ export function App() {
     toastTimerRef.current = window.setTimeout(() => {
       setToastMessage(null);
       toastTimerRef.current = null;
-    }, 2400);
+    }, 2600);
   }, []);
 
   useEffect(() => {
@@ -186,7 +249,6 @@ export function App() {
     return list;
   }, [selectedCategory, selectedStructure, searchQuery, sortMode, savedIds]);
 
-  // Single unified human-readable live count string
   const filterSummary = useMemo(() => {
     const total = CURATED_PRESETS.length;
     const count = filteredPresets.length;
@@ -223,20 +285,34 @@ export function App() {
     sortMode,
   ]);
 
+  const customFontNames = useMemo(
+    () => new Set(customFonts.map((f) => f.family)),
+    [customFonts]
+  );
+
+  const googleFamiliesToLoad = useMemo(
+    () =>
+      [typography.heading.family, typography.body.family].filter(
+        (fam) => !customFontNames.has(fam)
+      ),
+    [typography.heading.family, typography.body.family, customFontNames]
+  );
+
   const pairingKey = `${typography.heading.family}|${typography.body.family}`;
   const isFontLoading =
+    googleFamiliesToLoad.length > 0 &&
     loadedPairingKey !== pairingKey &&
-    !areSpecimenFontsLoaded([typography.heading.family, typography.body.family]);
+    !areSpecimenFontsLoaded(googleFamiliesToLoad);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
   useEffect(() => {
+    if (googleFamiliesToLoad.length === 0) return;
     let cancelled = false;
-    const families = [typography.heading.family, typography.body.family];
 
-    loadSpecimenFonts(families).then(() => {
+    loadSpecimenFonts(googleFamiliesToLoad).then(() => {
       if (!cancelled) {
         setLoadedPairingKey(pairingKey);
       }
@@ -245,7 +321,7 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [pairingKey, typography.heading.family, typography.body.family]);
+  }, [pairingKey, googleFamiliesToLoad]);
 
   const handleToggleSidebar = useCallback(() => {
     if (window.innerWidth <= 960) {
@@ -276,6 +352,7 @@ export function App() {
   const handleSelectPreset = useCallback((presetId: string) => {
     setActivePresetId(presetId);
     setTypography(clonePresetTypography(presetId));
+    setScaleId('custom');
     setActiveLayout((current) => {
       if (current === 'gallery') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -285,9 +362,23 @@ export function App() {
     });
   }, []);
 
+  const handleAdoptPreset = useCallback(
+    (presetId: string) => {
+      const preset = CURATED_PRESETS.find((p) => p.id === presetId);
+      setActivePresetId(presetId);
+      setTypography(clonePresetTypography(presetId));
+      setScaleId('custom');
+      if (preset) {
+        showToast(`Switched active pairing to ${preset.name}`);
+      }
+    },
+    [showToast]
+  );
+
   const handleCyclePreset = useCallback((presetId: string) => {
     setActivePresetId(presetId);
     setTypography(clonePresetTypography(presetId));
+    setScaleId('custom');
     const el = document.getElementById(`preset-${presetId}`);
     el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, []);
@@ -295,6 +386,7 @@ export function App() {
   const handleApplyFromGallery = useCallback((presetId: string) => {
     setActivePresetId(presetId);
     setTypography(clonePresetTypography(presetId));
+    setScaleId('custom');
     setActiveLayout('hero');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -303,13 +395,126 @@ export function App() {
     async (preset: TypePreset) => {
       const css = generateCssExport(
         { heading: preset.heading, body: preset.body },
-        theme
+        theme,
+        { scaleId, openType, brandColors, customFonts }
       );
       await copyTextToClipboard(css);
       showToast(`Copied CSS for ${preset.name} (${preset.subtitle})`);
     },
-    [theme, showToast]
+    [theme, scaleId, openType, brandColors, customFonts, showToast]
   );
+
+  const handleShareLink = useCallback(async () => {
+    const shareUrl = buildShareUrl({
+      presetId: activePresetId,
+      layout: activeLayout,
+      theme,
+      typography,
+      scaleId,
+      openType,
+      brandColors,
+    });
+    window.history.replaceState(null, '', shareUrl);
+    await copyTextToClipboard(shareUrl);
+    showToast('Shareable link copied to clipboard!');
+  }, [
+    activePresetId,
+    activeLayout,
+    theme,
+    typography,
+    scaleId,
+    openType,
+    brandColors,
+    showToast,
+  ]);
+
+  const handleDownloadPng = useCallback(async () => {
+    try {
+      const fileName = await downloadSpecimenPng({
+        typography,
+        copy,
+        theme,
+        brandColors,
+        scaleId,
+        stageWidthPx,
+      });
+      showToast(`Downloaded ${fileName}`);
+    } catch {
+      showToast('Could not generate PNG specimen sheet');
+    }
+  }, [typography, copy, theme, brandColors, scaleId, stageWidthPx, showToast]);
+
+  const handleUploadLocalFont = useCallback(
+    async (file: File, targetRole: 'heading' | 'body') => {
+      try {
+        const cleanName = file.name
+          .replace(/\.(woff2?|ttf|otf)$/i, '')
+          .replace(/[-_]+/g, ' ')
+          .trim() || 'Custom Font';
+
+        const buffer = await file.arrayBuffer();
+        const face = new FontFace(cleanName, buffer);
+        const loadedFace = await face.load();
+        document.fonts.add(loadedFace);
+
+        setCustomFonts((prev) => {
+          if (prev.some((f) => f.family === cleanName)) return prev;
+          return [
+            {
+              family: cleanName,
+              fileName: file.name,
+              format: inferFontFormat(file.name),
+            },
+            ...prev,
+          ];
+        });
+
+        setTypography((prev) => ({
+          ...prev,
+          [targetRole]: {
+            ...prev[targetRole],
+            family: cleanName,
+          },
+        }));
+
+        showToast(`Loaded "${cleanName}" onto ${targetRole}`);
+      } catch {
+        showToast('Could not load font file. Try .woff2, .ttf, or .otf.');
+      }
+    },
+    [showToast]
+  );
+
+  const handleSelectModularScale = useCallback(
+    (nextScaleId: ModularScaleId) => {
+      setScaleId(nextScaleId);
+      const scaleMeta = MODULAR_SCALES.find((m) => m.id === nextScaleId);
+      if (scaleMeta?.ratio) {
+        setTypography((prev) => ({
+          ...prev,
+          heading: {
+            ...prev.heading,
+            clamp: computeModularHeadingClamp(prev.body.clamp, scaleMeta.ratio!),
+          },
+        }));
+        showToast(`Applied ${scaleMeta.label} modular scale`);
+      }
+    },
+    [showToast]
+  );
+
+  const handleToggleOpenType = useCallback((feature: keyof OpenTypeFeatures) => {
+    setOpenType((prev) => ({ ...prev, [feature]: !prev[feature] }));
+  }, []);
+
+  const handleUpdateBrandColors = useCallback((patch: Partial<BrandColors>) => {
+    setBrandColors((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const handleResetBrandColors = useCallback(() => {
+    setBrandColors(DEFAULT_BRAND_COLORS);
+    showToast('Restored theme colors');
+  }, [showToast]);
 
   const handleToggleSave = useCallback(
     (presetId: string) => {
@@ -359,6 +564,9 @@ export function App() {
 
   const handleResetPreset = useCallback(() => {
     setTypography(clonePresetTypography(activePresetId));
+    setScaleId('custom');
+    setOpenType(DEFAULT_OPENTYPE);
+    setBrandColors(DEFAULT_BRAND_COLORS);
     const preset = CURATED_PRESETS.find((p) => p.id === activePresetId);
     showToast(`Reset ${preset?.name ?? 'preset'} to optical defaults`);
   }, [activePresetId, showToast]);
@@ -400,6 +608,9 @@ export function App() {
 
   const handleUpdateClamp = useCallback(
     (role: 'heading' | 'body', patch: Partial<ClampConfig>) => {
+      if (role === 'heading') {
+        setScaleId('custom');
+      }
       setTypography((prev) => ({
         ...prev,
         [role]: {
@@ -427,12 +638,13 @@ export function App() {
   const handleSelectLandingTile = useCallback((presetId: string) => {
     setActivePresetId(presetId);
     setTypography(clonePresetTypography(presetId));
+    setScaleId('custom');
     setActiveLayout('hero');
     setView('studio');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  // Global keyboard shortcuts (active in Studio): '/' search, '↑'/'↓' cycle pairings, 'Esc' close
+  // Global keyboard shortcuts (active in Studio)
   useEffect(() => {
     if (view !== 'studio') return;
 
@@ -534,6 +746,7 @@ export function App() {
         onToggleSidebar={handleToggleSidebar}
         onOpenExport={() => setExportOpen(true)}
         onOpenGuide={() => setGuideOpen(true)}
+        onShareLink={handleShareLink}
         onGoHome={() => {
           setView('landing');
           window.scrollTo({ top: 0, behavior: 'auto' });
@@ -562,6 +775,16 @@ export function App() {
           onSwapFonts={handleSwapFonts}
           onUpdateRole={handleUpdateRole}
           onUpdateClamp={handleUpdateClamp}
+          scaleId={scaleId}
+          onSelectModularScale={handleSelectModularScale}
+          openType={openType}
+          onToggleOpenType={handleToggleOpenType}
+          brandColors={brandColors}
+          onUpdateBrandColors={handleUpdateBrandColors}
+          onResetBrandColors={handleResetBrandColors}
+          theme={theme}
+          customFonts={customFonts}
+          onUploadLocalFont={handleUploadLocalFont}
           copy={copy}
           onUpdateCopy={handleUpdateCopy}
           onResetPreset={handleResetPreset}
@@ -582,7 +805,12 @@ export function App() {
           savedIds={savedIds}
           onToggleSave={handleToggleSave}
           onApplyFromGallery={handleApplyFromGallery}
+          onAdoptPreset={handleAdoptPreset}
           onCopyPresetCss={handleCopyPresetCss}
+          scaleId={scaleId}
+          openType={openType}
+          brandColors={brandColors}
+          customFonts={customFonts}
           viewport={viewport}
           onChangeViewport={setViewport}
           onCycleViewport={handleCycleViewport}
@@ -601,6 +829,11 @@ export function App() {
         onClose={() => setExportOpen(false)}
         typography={typography}
         theme={theme}
+        scaleId={scaleId}
+        openType={openType}
+        brandColors={brandColors}
+        customFonts={customFonts}
+        onDownloadPng={handleDownloadPng}
         onNotify={showToast}
       />
 

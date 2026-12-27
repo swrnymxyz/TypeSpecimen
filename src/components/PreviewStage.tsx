@@ -5,6 +5,10 @@ import type { CSSProperties } from 'react';
 import { useEffect, useRef } from 'react';
 import { getFontFallbackStack, getGoogleFontPageUrl } from '../data/presets';
 import type {
+  BrandColors,
+  CustomFontMeta,
+  ModularScaleId,
+  OpenTypeFeatures,
   PairingStructure,
   PreviewLayout,
   SpecimenCopy,
@@ -13,9 +17,17 @@ import type {
   ViewportMode,
 } from '../types/typography';
 import { formatClampCss, scaleClamp } from '../utils/codeExport';
+import {
+  buildBrandSurfaceVars,
+  buildFontFeatureSettings,
+  getScaleMultipliers,
+} from '../utils/designTools';
 import { ArticlePreview } from './previews/ArticlePreview';
+import { ComparePreview } from './previews/ComparePreview';
+import { DashboardPreview } from './previews/DashboardPreview';
 import { HeroPreview } from './previews/HeroPreview';
 import { PairingGallery } from './previews/PairingGallery';
+import { PosterPreview } from './previews/PosterPreview';
 import { UiCardPreview } from './previews/UiCardPreview';
 import { ScrollRevealDemo } from './ScrollRevealDemo';
 import { SpecimenWaterfall } from './SpecimenWaterfall';
@@ -37,7 +49,12 @@ interface PreviewStageProps {
   savedIds: string[];
   onToggleSave: (presetId: string) => void;
   onApplyFromGallery: (presetId: string) => void;
+  onAdoptPreset: (presetId: string) => void;
   onCopyPresetCss: (preset: TypePreset) => void;
+  scaleId: ModularScaleId;
+  openType: OpenTypeFeatures;
+  brandColors: BrandColors;
+  customFonts: CustomFontMeta[];
   viewport: ViewportMode;
   onChangeViewport: (viewport: ViewportMode) => void;
   onCycleViewport: () => void;
@@ -54,7 +71,10 @@ const LAYOUT_TABS: { id: PreviewLayout; label: string }[] = [
   { id: 'gallery', label: 'Gallery' },
   { id: 'hero', label: 'Hero' },
   { id: 'article', label: 'Article' },
-  { id: 'cards', label: 'UI Cards' },
+  { id: 'cards', label: 'Cards' },
+  { id: 'poster', label: 'Poster' },
+  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'compare', label: 'Compare' },
 ];
 
 const VIEWPORTS: { id: ViewportMode; label: string; icon: typeof Monitor }[] = [
@@ -77,7 +97,12 @@ export function PreviewStage({
   savedIds,
   onToggleSave,
   onApplyFromGallery,
+  onAdoptPreset,
   onCopyPresetCss,
+  scaleId,
+  openType,
+  brandColors,
+  customFonts,
   viewport,
   onChangeViewport,
   onCycleViewport,
@@ -132,7 +157,7 @@ export function PreviewStage({
         {
           opacity: 1,
           y: 0,
-          duration: 0.3,
+          duration: 0.28,
           ease: 'power3.out',
           clearProps: 'transform',
         }
@@ -150,6 +175,8 @@ export function PreviewStage({
   }, [activeLayout]);
 
   const { heading, body } = typography;
+  const mult = getScaleMultipliers(scaleId);
+  const customFontNames = new Set(customFonts.map((f) => f.family));
 
   const specimenVars = {
     '--spec-heading-font': getFontFallbackStack(heading.family),
@@ -159,9 +186,9 @@ export function PreviewStage({
     '--spec-heading-ls': `${heading.letterSpacing}em`,
     '--spec-heading-transform': heading.textTransform,
     '--spec-display-size': formatClampCss(heading.clamp, 'cqi'),
-    '--spec-h1-size': formatClampCss(scaleClamp(heading.clamp, 0.82), 'cqi'),
-    '--spec-h2-size': formatClampCss(scaleClamp(heading.clamp, 0.62), 'cqi'),
-    '--spec-h3-size': formatClampCss(scaleClamp(heading.clamp, 0.45), 'cqi'),
+    '--spec-h1-size': formatClampCss(scaleClamp(heading.clamp, mult.h1), 'cqi'),
+    '--spec-h2-size': formatClampCss(scaleClamp(heading.clamp, mult.h2), 'cqi'),
+    '--spec-h3-size': formatClampCss(scaleClamp(heading.clamp, mult.h3), 'cqi'),
 
     '--spec-body-font': getFontFallbackStack(body.family),
     '--spec-body-weight': String(body.weight),
@@ -170,6 +197,14 @@ export function PreviewStage({
     '--spec-body-ls': `${body.letterSpacing}em`,
     '--spec-body-transform': body.textTransform,
     '--spec-body-size': formatClampCss(body.clamp, 'cqi'),
+
+    '--spec-features': buildFontFeatureSettings(openType),
+    '--spec-opsz': openType.opsz ? 'auto' : 'none',
+    '--spec-numeric': openType.tnum ? 'tabular-nums' : 'normal',
+
+    ...(brandColors.enabled && activeLayout !== 'gallery'
+      ? buildBrandSurfaceVars(brandColors)
+      : {}),
   } as CSSProperties;
 
   const viewportClass =
@@ -191,6 +226,9 @@ export function PreviewStage({
       .getElementById('specimen-waterfall')
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+
+  const showSpecimenExtras =
+    activeLayout !== 'gallery' && activeLayout !== 'compare';
 
   return (
     <main className="ts-main">
@@ -256,29 +294,41 @@ export function PreviewStage({
 
           <div className="ts-toolbar-meta">
             <div className="ts-stage-font-chips">
-              <a
-                href={getGoogleFontPageUrl(heading.family)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ts-font-chip ts-font-chip-compact"
-                title={`Open ${heading.family} on Google Fonts`}
-              >
-                <span>{heading.family}</span>
-                <ArrowUpRight size={11} strokeWidth={1.9} />
-              </a>
+              {customFontNames.has(heading.family) ? (
+                <span className="ts-font-chip ts-font-chip-compact">
+                  {heading.family} (Local)
+                </span>
+              ) : (
+                <a
+                  href={getGoogleFontPageUrl(heading.family)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ts-font-chip ts-font-chip-compact"
+                  title={`Open ${heading.family} on Google Fonts`}
+                >
+                  <span>{heading.family}</span>
+                  <ArrowUpRight size={11} strokeWidth={1.9} />
+                </a>
+              )}
               <span className="ts-font-plus" aria-hidden="true">
                 +
               </span>
-              <a
-                href={getGoogleFontPageUrl(body.family)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ts-font-chip ts-font-chip-compact"
-                title={`Open ${body.family} on Google Fonts`}
-              >
-                <span>{body.family}</span>
-                <ArrowUpRight size={11} strokeWidth={1.9} />
-              </a>
+              {customFontNames.has(body.family) ? (
+                <span className="ts-font-chip ts-font-chip-compact">
+                  {body.family} (Local)
+                </span>
+              ) : (
+                <a
+                  href={getGoogleFontPageUrl(body.family)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ts-font-chip ts-font-chip-compact"
+                  title={`Open ${body.family} on Google Fonts`}
+                >
+                  <span>{body.family}</span>
+                  <ArrowUpRight size={11} strokeWidth={1.9} />
+                </a>
+              )}
             </div>
 
             <button
@@ -302,7 +352,9 @@ export function PreviewStage({
           >
             <div
               id="specimen-canvas"
-              className={`ts-specimen-canvas${isFontLoading && activeLayout !== 'gallery' ? ' is-font-loading' : ''}`}
+              className={`ts-specimen-canvas${
+                isFontLoading && activeLayout !== 'gallery' ? ' is-font-loading' : ''
+              }`}
             >
               <div ref={layoutContentRef}>
                 {activeLayout === 'hero' && (
@@ -323,6 +375,28 @@ export function PreviewStage({
                   <UiCardPreview copy={copy} typography={typography} />
                 )}
 
+                {activeLayout === 'poster' && (
+                  <PosterPreview
+                    copy={copy}
+                    typography={typography}
+                    stageWidthPx={stageWidthPx}
+                  />
+                )}
+
+                {activeLayout === 'dashboard' && (
+                  <DashboardPreview typography={typography} />
+                )}
+
+                {activeLayout === 'compare' && (
+                  <ComparePreview
+                    activePresetId={activePresetId}
+                    activeTypography={typography}
+                    savedIds={savedIds}
+                    copy={copy}
+                    onAdoptPreset={onAdoptPreset}
+                  />
+                )}
+
                 {activeLayout === 'gallery' && (
                   <PairingGallery
                     presets={filteredPresets}
@@ -340,10 +414,11 @@ export function PreviewStage({
               </div>
             </div>
 
-            {activeLayout !== 'gallery' && (
+            {showSpecimenExtras && (
               <>
                 <SpecimenWaterfall
                   typography={typography}
+                  scaleId={scaleId}
                   stageWidthPx={stageWidthPx}
                 />
 
